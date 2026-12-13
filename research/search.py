@@ -1,0 +1,190 @@
+"""
+search.py -- tune the release gate: default / random / tpe / opro / textgrad
+============================================================================
+Called by research/run_one.sh <method> <rep> <outdir>; also by hand.
+
+Every method starts from the DEFAULT gate (evaluation 0, shared), then gets
+--evals more evaluations. A method only ever sees TUNE-split scores; the TEST
+score of each evaluated gate is recorded but never shown to it. The LLM
+methods (Claude Haiku 4.5) cost money: spend is recorded in api_usage and
+each job stops at PRIVGRAD_MAX_USD (default $0.40).
+
+    python research/search.py --method textgrad --evals 10 --seed 0 --out out.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import benchmark as bm  # noqa: E402
+import gate as G  # noqa: E402
+
+PRICE_IN, PRICE_OUT = 1.0, 5.0  # Claude Haiku 4.5, USD per million tokens
+MAX_USD = float(os.environ.get("PRIVGRAD_MAX_USD", "0.40"))
+USAGE = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "usd": 0.0}
+MODEL = "claude-haiku-4-5-20251001"
+
+SPACE = f"""Allowed values:
+- Validation budget split: five non-negative percentages for clean, low_light, noise, blur, occlusion
+  (rescaled to sum to 100; the gate always gets {G.BUDGET} validation images in total)
+- Max risk-recall drop: 0 to 0.5
+- Max accuracy drop: 0 to 0.5
+- Max per-category risk-recall drop: 0 to 0.5, or off
+- Confidence margin z: -3 to 3 (block if drop + z * standard error > tolerance;
+  z > 0 blocks on suspicion, z < 0 needs strong evidence)"""
+
+OBJECTIVE = """You are tuning a release gate for an ML model that detects safety risks (risk = 1, safe = 0).
+For every candidate release the gate compares candidate and baseline on the same validation images,
+sampled across edge-case categories, and blocks the release if a check fails.
+Objective: maximize catch x pass, where catch = fraction of truly unsafe releases blocked and
+pass = fraction of truly safe releases allowed through (both 0-1, measured on a fixed set of past
+releases whose real production safety is known). Small validation samples are noisy: tolerances
+that are too tight block good releases, too loose let bad ones through.
+
+{space}
+
+Every gate evaluated so far (most recent last):
+{history}
+"""
+CRITIQUE = """
+The variable is the most recent gate. Explain briefly, from the numbers above, what limits its
+catch x pass and which concrete values to try next. Do not repeat a gate already evaluated."""
+PROPOSE = """
+Propose the next gate to evaluate: one that has not been evaluated yet and is likely to raise
+catch x pass. Reply with only the gate, in exactly this format:
+"""
+
+
+def random_spec(rng) -> G.GateSpec:
+    return G.clamp(G.GateSpec(
+        split={c: float(rng.uniform(0, 100)) for c in G.CATS},
+        max_recall_drop=float(rng.uniform(0, 0.2)), max_acc_drop=float(rng.uniform(0, 0.2)),
+        max_cat_drop=None if rng.random() < 0.25 else float(rng.uniform(0, 0.3)),
+        z=float(rng.uniform(-2, 3))))
+
+
+def engine(temperature: float):
+    import anthropic
+    from textgrad.engine.anthropic import ChatAnthropic
+
+    class _Engine(ChatAnthropic):  # see privacy-preserving-video-pipeline: no top_p, no cache
+        def _create(self, content, system_prompt=None, max_tokens=2000, **_):
+            if USAGE["usd"] >= MAX_USD:
+                raise RuntimeError(f"API budget for this job reached (${USAGE['usd']:.3f})")
+            kw = dict(model=self.model_string, max_tokens=max_tokens,
+                      system=system_prompt or self.system_prompt,
+                      messages=[{"role": "user", "content": content}])
+            try:
+                r = self.client.messages.create(**kw, extra_body={"temperature": temperature})
+            except anthropic.BadRequestError:
+                r = self.client.messages.create(**kw)
+            u = r.usage
+            USAGE["calls"] += 1
+            USAGE["input_tokens"] += u.input_tokens
+            USAGE["output_tokens"] += u.output_tokens
+            USAGE["usd"] = (USAGE["input_tokens"] * PRICE_IN + USAGE["output_tokens"] * PRICE_OUT) / 1e6
+            return r.content[0].text
+
+        def _generate_from_single_prompt(self, prompt, system_prompt=None, **kw):
+            return self._create(prompt, system_prompt, **kw)
+
+        def _generate_from_multiple_input(self, content, system_prompt=None, **kw):
+            return self._create("\n".join(c for c in content if isinstance(c, str)), system_prompt, **kw)
+
+    return _Engine(model_string=MODEL)
+
+
+def history_lines(hist):
+    return "\n".join(f"{k}. {G.describe(g)}: catch {r['catch']:.2f}, pass {r['pass']:.2f}, "
+                     f"catch x pass {r['score']:.2f}" for k, (g, r) in enumerate(hist))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "opro", "textgrad"])
+    ap.add_argument("--evals", type=int, default=10)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args()
+
+    b = bm.load()
+    tune, test = G.split(b)
+    rec = {"method": a.method, "seed": a.seed, "evals": a.evals, "budget_images": G.BUDGET,
+           "n_tune": int(len(tune)), "n_test": int(len(test)), "iterations": []}
+
+    def score(g, t0, text=None):
+        r_t, r_s = G.evaluate(g, b, tune), G.evaluate(g, b, test)
+        rec["iterations"].append({"iteration": len(rec["iterations"]), "gate": G.describe(g),
+                                  "config": text or G.config_text(g), "tune": r_t, "test": r_s,
+                                  "seconds": round(time.time() - t0, 2)})
+        print(f"{len(rec['iterations']) - 1}: {G.describe(g)} tune={r_t['score']:.3f} test={r_s['score']:.3f}",
+              flush=True)
+        return r_t
+
+    hist = [(G.DEFAULT, score(G.DEFAULT, time.time()))]
+    if a.method == "random":
+        rng = np.random.default_rng(a.seed)
+        for _ in range(a.evals):
+            g = random_spec(rng); hist.append((g, score(g, time.time())))
+    elif a.method == "tpe":
+        import optuna
+        optuna.logging.set_verbosity(optuna.logging.WARNING)
+        st = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=a.seed))
+        st.enqueue_trial({**{f"s_{c}": 20.0 for c in G.CATS}, "rec": 0.03, "acc": 0.02, "cat_on": True,
+                          "cat": 0.10, "z": 0.0})
+        st.optimize(lambda tr: 0.0, n_trials=0)
+        for i in range(a.evals + 1):
+            tr = st.ask()
+            g = G.clamp(G.GateSpec(split={c: tr.suggest_float(f"s_{c}", 0, 100) for c in G.CATS},
+                                   max_recall_drop=tr.suggest_float("rec", 0, 0.2),
+                                   max_acc_drop=tr.suggest_float("acc", 0, 0.2),
+                                   max_cat_drop=tr.suggest_float("cat", 0, 0.3) if tr.suggest_categorical("cat_on", [True, False]) else None,
+                                   z=tr.suggest_float("z", -2, 3)))
+            r = G.evaluate(g, b, tune) if i == 0 else score(g, time.time())  # trial 0 = DEFAULT, already scored
+            st.tell(tr, r["score"])
+            if i:
+                hist.append((g, r))
+    elif a.method in ("opro", "textgrad"):
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            raise SystemExit("ANTHROPIC_API_KEY not set")
+        eng = engine(a.temperature)
+        if a.method == "opro":  # no-gradient ablation: one call proposes the next gate
+            for _ in range(a.evals):
+                t0 = time.time()
+                prompt = (OBJECTIVE.format(space=SPACE, history=history_lines(hist)) + PROPOSE
+                          + G.config_text(hist[-1][0]))
+                text = eng._create(prompt, system_prompt="You optimize configurations.")
+                g = G.parse(text); hist.append((g, score(g, t0, text)))
+        else:
+            import textgrad as tg
+            tg.set_backward_engine(eng, override=True)
+            var = tg.Variable(G.config_text(G.DEFAULT), requires_grad=True,
+                              role_description="release gate configuration. " + SPACE)
+            opt = tg.TGD(parameters=[var], constraints=[
+                "Output only the gate configuration in the same six-line format and wording as the current variable.",
+                "Every value must be one of the allowed values listed in the role description."])
+            for _ in range(a.evals):
+                t0 = time.time()
+                loss = tg.TextLoss(eval_system_prompt=OBJECTIVE.format(space=SPACE, history=history_lines(hist))
+                                   + CRITIQUE, engine=eng)(var)
+                opt.zero_grad(); loss.backward(); opt.step()
+                g = G.parse(var.value); hist.append((g, score(g, t0, var.value)))
+        rec["api_usage"] = dict(USAGE)
+    best = max(range(len(rec["iterations"])), key=lambda i: rec["iterations"][i]["tune"]["score"])
+    rec["best"] = {"iteration": best, **rec["iterations"][best]}
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(rec, indent=2))
+    print(f"best tune {rec['best']['tune']['score']:.3f} -> test {rec['best']['test']['score']:.3f}; saved {a.out}")
+
+
+if __name__ == "__main__":
+    main()
