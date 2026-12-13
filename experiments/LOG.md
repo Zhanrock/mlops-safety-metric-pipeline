@@ -24,3 +24,8 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   methods never see TEST.
 - Next: 2026-12-14-b adds opro and textgrad (needs the repo secret ANTHROPIC_API_KEY) against the same
   random/TPE/default, same seeds.
+
+## 2026-12-14-b — first LLM run: opro and textgrad vs default, random, TPE
+- Same settings and seeds as run a; free methods rerun in the same plan for a self-contained comparison.
+- Estimated cost: 5 textgrad × ~$0.12 + 5 opro × ~$0.01 ≈ $0.65 of the $1.5 budget.
+- Result: pending.
