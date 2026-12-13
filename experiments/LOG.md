@@ -28,4 +28,10 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 ## 2026-12-14-b — first LLM run: opro and textgrad vs default, random, TPE
 - Same settings and seeds as run a; free methods rerun in the same plan for a self-contained comparison.
 - Estimated cost: 5 textgrad × ~$0.12 + 5 opro × ~$0.01 ≈ $0.65 of the $1.5 budget.
-- Result: pending.
+- TEST catch × pass of each method's best TUNE gate: TPE 0.816 ± 0.060, textgrad 0.790 ± 0.078,
+  random 0.769 ± 0.046, opro 0.646 ± 0.041, default 0.492. TextGrad finds the best TUNE gates
+  (0.751 ± 0.051 vs TPE 0.688 ± 0.047) but does not carry the edge to TEST: a tie with TPE within the
+  spread, a sign of tuning to the 26 tune releases. OPRO stays too strict (catch 0.96, pass 0.67).
+- Cost: textgrad $0.700 ($0.14/job), opro $0.059. Budget: $0.76 of $1.5 spent, $0.74 left.
+- Next ideas: a larger benchmark (more releases, so tune and test are less noisy and overfitting
+  shows less), and prompts that state the sampling-noise reasoning; free experiments first.
