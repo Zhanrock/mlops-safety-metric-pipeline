@@ -18,4 +18,9 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 
 ## 2026-12-14-a — infrastructure check: default, random, TPE (no LLM)
 - 10 evals after DEFAULT, 5 repeats. LLM methods wait until the repo has the ANTHROPIC_API_KEY secret.
-- Result: pending.
+- Best gate's TEST catch × pass (mean ± sd): TPE 0.816 ± 0.060, random 0.769 ± 0.046, default 0.492.
+  TPE catches 92% of unsafe releases and passes 89% of safe ones; the default gate catches all and passes 49%.
+- TUNE scores (0.68-0.69) sit below TEST: the tune half has harder borderline releases. Not a leak:
+  methods never see TEST.
+- Next: 2026-12-14-b adds opro and textgrad (needs the repo secret ANTHROPIC_API_KEY) against the same
+  random/TPE/default, same seeds.
