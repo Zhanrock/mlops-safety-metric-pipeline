@@ -126,3 +126,23 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Cost: spent before f $1.312 (sum of api_usage.usd, results a-e). Estimate 5 x $0.028 (d mean) = $0.14
   -> $1.45. Cap $0.032/job (checked before each call, so at most one call, ~$0.004, past it): worst
   case 5 x $0.036 = $0.18 -> $1.49 <= $1.50.
+
+## 2026-12-14-f — results: opro_se beats TPE and random on v2 (`results/2026-12-14-f/analysis.md`)
+- TEST catch x pass, f alone (seeds 10-14): opro_se 0.807, random 0.701, TPE 0.648, default 0.534
+  (opro_se > TPE p = 0.004). Pre-stated pooled d + f (15 vs 15): opro_se 0.775 ± 0.071, TPE 0.692 ± 0.048,
+  random 0.698 ± 0.071; opro_se > TPE p = 0.0014, > random p = 0.0027. opro_se's edge is catch
+  (0.89 vs 0.75): it keeps tolerances near the production rule where TPE/random loosen them and miss
+  subtle faults.
+- Caveat found: Optuna's TPE defaults to 10 random startup trials, so TPE at 10 evals is random search
+  (one guided proposal per run). That explains TPE = random in every run so far. Also: fourth LLM batch,
+  and f was launched because d looked good; report d, f and pooled.
+- Cost $0.135 ($0.027/job). **Budget: $1.447 of $1.50 spent, $0.053 left: no more LLM batches.**
+
+## 2026-12-14-g — stronger baselines: TPE with 3 startup trials, and 40-eval runs (free)
+- default, random, tpe, `tpe3` (new: TPESampler with `n_startup_trials = 3`, model-guided from the 4th
+  trial) on v2, **40 evals**, 15 seeds (0-14, same as d + f). Every iteration records TUNE and TEST, so
+  best-so-far at k = 10 / 20 / 40 is read off one run; a 40-eval run's first 10 evals are identical to a
+  10-eval run (checked locally: seed 3 reproduces run d's TPE trajectory exactly).
+- Pre-stated comparisons: (1) opro_se@10 (d + f) vs tpe3@10 -- the fair small-budget question;
+  (2) how many evals random / tpe / tpe3 need to reach opro_se@10's TEST score (sample efficiency, the
+  paper's honest framing if (1) is a tie). $0.

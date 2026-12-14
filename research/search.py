@@ -163,7 +163,7 @@ def history_lines(hist):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "opro", "opro_se", "textgrad"])
+    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "tpe3", "opro", "opro_se", "textgrad"])
     ap.add_argument("--evals", type=int, default=10)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=0.7)
@@ -190,10 +190,13 @@ def main() -> None:
         rng = np.random.default_rng(a.seed)
         for _ in range(a.evals):
             g = random_spec(rng); hist.append((g, score(g, time.time())))
-    elif a.method == "tpe":
+    elif a.method in ("tpe", "tpe3"):
+        # tpe: Optuna defaults (n_startup_trials=10, so a 10-eval run is almost all random draws);
+        # tpe3: model-guided after 3 trials -- a stronger baseline at small budgets.
         import optuna
         optuna.logging.set_verbosity(optuna.logging.WARNING)
-        st = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=a.seed))
+        kw = {"n_startup_trials": 3} if a.method == "tpe3" else {}
+        st = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=a.seed, **kw))
         st.enqueue_trial({**{f"s_{c}": 20.0 for c in G.CATS}, "rec": 0.03, "acc": 0.02, "cat_on": True,
                           "cat": 0.10, "z": 0.0})
         st.optimize(lambda tr: 0.0, n_trials=0)
