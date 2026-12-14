@@ -146,3 +146,13 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Pre-stated comparisons: (1) opro_se@10 (d + f) vs tpe3@10 -- the fair small-budget question;
   (2) how many evals random / tpe / tpe3 need to reach opro_se@10's TEST score (sample efficiency, the
   paper's honest framing if (1) is a tie). $0.
+
+## 2026-12-14-g — results: opro_se@10 beats tpe3@10 and matches TPE@30-40 (`results/2026-12-14-g/analysis.md`)
+- TEST catch x pass on v2, 15 seeds, best-so-far at 10 / 20 / 30 / 40 evals: tpe 0.692 / 0.751 / 0.780 /
+  0.788; tpe3 0.725 / 0.747 / 0.773 / 0.783; random 0.698 / 0.713 / 0.736 / 0.746. opro_se@10 (d + f) 0.775.
+- opro_se@10 > tpe3@10 (p = 0.014): the LLM win survives the stronger baseline at equal budget. It ties
+  TPE at 30-40 evals (p = 0.39 / 0.48): 3-4x fewer evaluations for the same held-out score.
+- Paper framing: the LLM optimiser is sample-efficient, not better in the limit; plus the benchmark and
+  gate-design findings. $0. Budget $1.447 of $1.50 spent, $0.053 left.
+- Next (free): what the tuned gates do differently from the default (per-fault catch rates on TEST,
+  which subtle faults each gate misses); figure of TEST score vs evaluations.
