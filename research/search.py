@@ -168,11 +168,12 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--label", default=None, help="name recorded as 'method' (e.g. tpe@75); defaults to --method")
     a = ap.parse_args()
 
     b = bm.load()
     tune, test = G.split(b)
-    rec = {"method": a.method, "benchmark": os.environ.get("GATE_BENCHMARK", "v1"), "seed": a.seed, "evals": a.evals, "budget_images": G.BUDGET,
+    rec = {"method": a.label or a.method, "benchmark": os.environ.get("GATE_BENCHMARK", "v1"), "seed": a.seed, "evals": a.evals, "budget_images": G.BUDGET,
            "n_tune": int(len(tune)), "n_test": int(len(test)), "iterations": []}
 
     def score(g, t0, text=None):

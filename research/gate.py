@@ -20,6 +20,7 @@ look at) and TEST (reported only); see split().
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 
@@ -27,7 +28,7 @@ import numpy as np
 
 import benchmark as bm
 
-BUDGET = 150
+BUDGET = int(os.environ.get("GATE_BUDGET", "150"))  # validation images per release; 150 unless a plan says otherwise
 SEEDS = 5
 CATS = bm.CATEGORIES
 

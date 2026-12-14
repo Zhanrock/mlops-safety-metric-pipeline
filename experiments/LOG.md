@@ -86,3 +86,23 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   After d: ~$1.31 expected (worst $1.44) of $1.50; ~$0.19 left, too little for another 10-repeat
   LLM batch, so later runs are free experiments (validation budget 75/150/300, gate analysis) and
   paper work unless the budget is raised.
+
+## 2026-12-14-d — results: opro_se ahead of TPE on v2, not significant (`results/2026-12-14-d/analysis.md`)
+- TEST catch x pass on v2, 10 repeats: opro_se 0.759 ± 0.077, TPE 0.714 ± 0.039, random 0.696 ± 0.075,
+  default 0.534. opro_se vs TPE one-sided p = 0.12 (TUNE p = 0.081); vs random p = 0.052.
+- **Third LLM batch with no significant win over TPE** (b tie, c tie, d +0.045 at p = 0.12). The direction
+  is consistent and grew on the larger benchmark; confirming it needs more v2 repeats, which the budget
+  no longer covers. Per the loop's rule the paper now leads with the benchmark and gate-design findings;
+  the LLM result is reported as "matches TPE, ahead early in the search, explains its gates".
+- v2 separates gates: TPE/random loosen both tolerances and miss subtle faults (TEST catch 0.77-0.78);
+  opro_se keeps accuracy tolerance at ~0.04 with z > 0 (catch 0.89, pass 0.86).
+- Default gate on v2: TEST 0.534 (catch 0.96, pass 0.56): the "blocks half the safe releases" finding
+  replicates.
+- Cost $0.277. Budget: **$1.313 of $1.50 spent, $0.187 left** — no further LLM batch fits.
+
+## 2026-12-14-e — validation budget 75 / 150 / 300 on v2 (free)
+- default, random, tpe at 75, 150 and 300 validation images (`tpe@75` etc.; `run_one.sh` sets
+  `GATE_BUDGET`, the 150-image cells are exactly run d's settings), 10 evals, 10 repeats. No LLM, $0.
+- Why: separates how much of the default gate's failure is the budget and how much the configuration,
+  and what tuning is worth at each budget. Local check: DEFAULT at 75 images passes only 23% of safe v2
+  TEST releases (catch x pass 0.23).
