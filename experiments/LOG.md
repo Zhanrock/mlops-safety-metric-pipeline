@@ -114,3 +114,15 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   A tuned 75-image gate is about as good as an untuned 300-image gate.
 - TPE vs random: no significant difference at any budget. $0. Budget still $1.313 spent, $0.187 left.
 - Next (free): dense random sweep of v2's gate space; budget figure for the paper.
+
+## 2026-12-14-f — v2 confirmation repeats: opro_se vs TPE, seeds 10-14 (last LLM money)
+- default, random, tpe, opro_se on v2, 10 evals, 150 images, **5 new seeds (10-14)** via the new plan
+  key `seed_offset` (`run_one.sh`; files stay `<method>_r<rep>.json`, the JSON records the seed).
+  Code, benchmark, prompts, caps and scoring identical to run d.
+- Why: d had opro_se +0.045 over TPE on v2 TEST at p = 0.12 with 10 seeds; the remaining budget buys
+  exactly 5 more opro_se jobs. Pre-stated analysis: **pooled seeds 0-14 of d + f** (15 vs 15,
+  one-sided Mann-Whitney on TEST), with f alone reported too. No further LLM batch after this unless
+  the budget is raised.
+- Cost: spent before f $1.312 (sum of api_usage.usd, results a-e). Estimate 5 x $0.028 (d mean) = $0.14
+  -> $1.45. Cap $0.032/job (checked before each call, so at most one call, ~$0.004, past it): worst
+  case 5 x $0.036 = $0.18 -> $1.49 <= $1.50.
