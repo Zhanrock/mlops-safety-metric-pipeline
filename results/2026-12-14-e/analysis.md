@@ -16,7 +16,7 @@ exactly (deterministic scoring, same seeds). TEST catch x pass of the gate picke
   barely moves (0.96-1.00). Doubling the budget from 150 to 300 adds +0.15 to the default gate, while
   tuning at 150 adds +0.18.
 - **Tuning is worth the most where the budget is small.** A tuned 75-image gate (random 0.700, TPE
-  0.652) is about as good as an untuned 300-image gate (0.684): half the seeds of random@75 and 4 of 10
+  0.652) is about as good as an untuned 300-image gate (0.684): 6 of 10 random@75 seeds and 4 of 10
   of TPE@75 beat it. In practical terms, tuning the gate is worth roughly a fourfold larger
   validation budget at this scale.
 - **Tuned gates gain only modestly from more images** (TPE 0.65 -> 0.71 -> 0.75): with ten
