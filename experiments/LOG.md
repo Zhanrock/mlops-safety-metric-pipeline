@@ -106,3 +106,11 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Why: separates how much of the default gate's failure is the budget and how much the configuration,
   and what tuning is worth at each budget. Local check: DEFAULT at 75 images passes only 23% of safe v2
   TEST releases (catch x pass 0.23).
+
+## 2026-12-14-e — results: tuning is worth about a 4x validation budget (`results/2026-12-14-e/analysis.md`)
+- TEST catch x pass on v2, default / random / TPE: 75 images 0.230 / 0.700 / 0.652; 150 images
+  0.534 / 0.696 / 0.714; 300 images 0.684 / 0.741 / 0.748. The default gate's catch stays 0.96-1.00
+  while its pass rate climbs 0.23 -> 0.56 -> 0.72: its failure is tolerances inside the sampling noise.
+  A tuned 75-image gate is about as good as an untuned 300-image gate.
+- TPE vs random: no significant difference at any budget. $0. Budget still $1.313 spent, $0.187 left.
+- Next (free): dense random sweep of v2's gate space; budget figure for the paper.
