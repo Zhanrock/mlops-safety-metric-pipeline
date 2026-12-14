@@ -37,3 +37,12 @@ def test_opro_se_prompt_and_dedup():
     assert asks == 2 and g == G.clamp(new)
     assert "worst to best" in prompts[0] and "already evaluated" in prompts[1]
     assert "TEST" not in prompts[0] and "test" not in prompts[0].lower().replace("latest", "")
+
+
+def test_benchmark_versions():
+    v1 = bm.load(version="v1")
+    assert len(v1["names"]) == 49 and int(v1["unsafe"].sum()) == 21  # pinned
+    v2 = bm.load(version="v2")
+    tune, test = G.split(v2)
+    assert len(v2["names"]) == 144 and len(tune) == len(test) == 72
+    assert not set(v1["names"]) - set(v2["names"])  # v2 extends v1's release names

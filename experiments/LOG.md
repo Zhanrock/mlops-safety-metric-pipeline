@@ -56,3 +56,33 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   cheaper than TextGrad, so it is the only LLM variant the remaining budget can test with real power.
   If opro_se beats TPE, the follow-up is a harder benchmark v2; if not, one textgrad_se run fits what
   is left at 3-4 repeats at most.
+
+## 2026-12-14-c — results: noise-aware OPRO ties TPE (analysis in `results/2026-12-14-c/analysis.md`)
+- TEST catch x pass, 10 repeats: opro_se 0.794 ± 0.096, TPE 0.792 ± 0.063, random 0.743 ± 0.064,
+  default 0.492. opro_se vs TPE: tie (one-sided p = 0.25); vs random p = 0.038; vs plain OPRO of run b
+  p = 0.021. On TUNE opro_se leads at every evaluation count (0.737 vs 0.691 after 10, p = 0.14) and its
+  first proposal matches TPE after ~3 evaluations, but the lead does not carry to TEST.
+- Second batch with no LLM variant beating TPE on held-out releases.
+- Gates: everyone converges on recall tolerance ~0.08, accuracy ~0.08-0.10, per-category check off
+  (opro_se 8/10, TPE 6/10). opro_se misreads the sign of z in some replies (raises z "for stronger
+  evidence"), so it keeps z > 0 where TPE goes negative; looser tolerances compensate.
+- Cost $0.277 ($0.028/job, cap $0.06 never hit). Budget: $1.036 of $1.50 spent, $0.464 left.
+
+## 2026-12-14-d — benchmark v2 (144 releases): default, random, tpe, opro_se
+- Benchmark v2 (`research/benchmark.py`, `GATE_BENCHMARK=v2`, plan `"benchmark": "v2"`, cached and
+  pinned in `research/cache/benchmark_v2.npz`): the v1 generator with 64 benign retrains, seven fault
+  severities (0.08-1.0, adding subtler faults) and two independent replicas of every mutant: 144
+  releases, 64 unsafe (2 of 64 benign retrains, 62 of 80 mutants), tune/test 72/72 with 32 unsafe each.
+  v1 is unchanged (rebuild is bit-identical to the pinned cache; a test pins its size). Local checks:
+  DEFAULT 0.421 tune / 0.534 test; best of 300 random gates 0.739 / 0.790, tune/test correlation 0.96.
+- Every method rerun on v2 in this one plan (benchmark changed), same 10 evals, 10 repeats. opro_se
+  unchanged from run c (the z-sign confusion is left alone: fixing it would be prompt tuning on the
+  benchmark).
+- Why: in b and c the LLM methods lead on TUNE but tie on TEST with 26/23 releases; a 3x larger
+  benchmark tests whether that lead is real or selection noise. This is the third LLM batch; if
+  opro_se does not beat TPE here, the paper's LLM claim is a tie and it leads with the benchmark and
+  gate-design findings.
+- Cost: 10 opro_se jobs x $0.028 (run c mean) = $0.28 expected; cap $0.04/job, worst case $0.40.
+  After d: ~$1.31 expected (worst $1.44) of $1.50; ~$0.19 left, too little for another 10-repeat
+  LLM batch, so later runs are free experiments (validation budget 75/150/300, gate analysis) and
+  paper work unless the budget is raised.
