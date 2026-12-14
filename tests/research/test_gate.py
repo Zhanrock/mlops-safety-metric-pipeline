@@ -21,3 +21,19 @@ def test_split_and_determinism():
     assert not set(tune) & set(test) and len(tune) + len(test) == len(b["names"])
     assert b["unsafe"][tune].sum() > 0 and b["unsafe"][test].sum() > 0
     assert G.evaluate(G.DEFAULT, b, tune) == G.evaluate(G.DEFAULT, b, tune)
+
+
+def test_opro_se_prompt_and_dedup():
+    import search as S
+    b = bm.load()
+    tune, _ = G.split(b)
+    hist = [(G.DEFAULT, G.evaluate(G.DEFAULT, b, tune))]
+    noise = S.noise_text(11, 15, float(b["val_y"].mean()))
+    assert "11 unsafe and 15 safe" in noise
+    new = G.GateSpec(max_recall_drop=0.08, max_acc_drop=0.1, z=-0.5)
+    replies = iter(["Some reasoning.\n" + G.config_text(G.DEFAULT), "Better:\n" + G.config_text(new)])
+    prompts = []
+    g, text, asks = S.opro_se_step(lambda p: prompts.append(p) or next(replies), hist, noise)
+    assert asks == 2 and g == G.clamp(new)
+    assert "worst to best" in prompts[0] and "already evaluated" in prompts[1]
+    assert "TEST" not in prompts[0] and "test" not in prompts[0].lower().replace("latest", "")

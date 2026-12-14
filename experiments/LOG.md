@@ -35,3 +35,24 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Cost: textgrad $0.700 ($0.14/job), opro $0.059. Budget: $0.76 of $1.5 spent, $0.74 left.
 - Next ideas: a larger benchmark (more releases, so tune and test are less noisy and overfitting
   shows less), and prompts that state the sampling-noise reasoning; free experiments first.
+
+## 2026-12-14 — analysis of b, and 2026-12-14-c: noise-aware OPRO, 10 repeats
+- Analysis of b (`results/2026-12-14-b/analysis.md`): TextGrad vs TPE on TEST is a tie (one-sided
+  Mann-Whitney p = 0.73 / 0.35), though TextGrad is ahead on TUNE (0.751 vs 0.688, p = 0.048). OPRO
+  loses to TPE and random (p = 0.006): it anchors on DEFAULT (best gate = first proposal in 4 of 5 seeds)
+  and keeps tight tolerances with z = +0.5. Every winning gate loosens the tolerances 2-5x past the
+  production rule (acc ~0.10, recall ~0.08), often with negative z and the per-category check off; the
+  budget split matters less (winners move a few points off clean). Run logs were never committed
+  (`.gitignore` had `*.log`); fixed on this branch.
+- Run c: default, random, tpe and `opro_se`, 10 evals, **10 repeats** (seeds 0-9; seeds 0-4 match b).
+  `opro_se` = OPRO plus (1) a prompt paragraph on sampling noise computed from the gate's own budget and
+  the tune-set size (no TEST information, no tuned values), (2) history sorted worst to best as in the
+  OPRO paper, (3) re-ask instead of re-evaluating a duplicate gate. Equal evaluation budget; scoring and
+  baselines unchanged. Original opro is not rerun (b has it for seeds 0-4, same code) to save money.
+- Cost: opro_se is new, so it runs under a hard per-job cap of $0.06 (plan `max_usd`, read by
+  `run_one.sh`); expected ~$0.03/job. Worst case 10 x $0.06 = $0.60. Budget before c: $0.759 of $1.50
+  spent, $0.741 left; worst case after c: $1.359.
+- Why this batch: OPRO's failure looks like prompting (anchoring, no notion of noise), and it is ~12x
+  cheaper than TextGrad, so it is the only LLM variant the remaining budget can test with real power.
+  If opro_se beats TPE, the follow-up is a harder benchmark v2; if not, one textgrad_se run fits what
+  is left at 3-4 repeats at most.

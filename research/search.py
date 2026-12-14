@@ -10,6 +10,12 @@ methods (Claude Haiku 4.5) cost money: spend is recorded in api_usage and
 each job stops at PRIVGRAD_MAX_USD (default $0.40).
 
     python research/search.py --method textgrad --evals 10 --seed 0 --out out.json
+
+opro_se (2026-12-14-c) is OPRO with three prompt/loop changes and nothing else: the prompt
+states how noisy the gate's estimates and the objective itself are (from the gate's own budget
+and the number of tune releases, no TEST information), history is listed worst-to-best as in
+the OPRO paper, and a proposal that repeats an evaluated gate is re-asked (up to 3 times) instead
+of spending an evaluation on it. Same evaluation budget as every other method.
 """
 
 from __future__ import annotations
@@ -63,6 +69,54 @@ catch x pass. Reply with only the gate, in exactly this format:
 """
 
 
+NOISE = """How noisy things are (reason with this, it is not a hint about the answer):
+- The gate estimates each drop from a small paired sample. With {per_cat} images per category at an even
+  split, about {risk_per_cat} of them are risk images, so a per-category risk-recall drop is estimated
+  from roughly {risk_per_cat} paired images; over all {budget} images, accuracy and risk-recall drops
+  rest on {budget} and about {risk_total} paired images. Standard errors of such drops can be several
+  hundredths or more, and a check whose tolerance sits inside that noise fires on
+  safe releases as well as unsafe ones. The confidence margin z trades these errors directly.
+- The objective is itself measured on only {n_unsafe} unsafe and {n_safe} safe past releases, so
+  differences in catch x pass below about 0.05 between two gates are mostly noise; do not over-read
+  small differences, and prefer moves large enough to matter while the budget lasts.
+"""
+OPRO_SE = """
+Gates are listed from worst to best catch x pass. Propose the next gate to evaluate: a gate not
+evaluated yet that is likely to score higher than the best so far. In at most five sentences, think about which
+checks are firing on noise and which unsafe releases slip through, then end your reply with the
+gate in exactly this format:
+"""
+
+
+def history_sorted(hist):
+    order = sorted(range(len(hist)), key=lambda k: hist[k][1]["score"])
+    return "\n".join(f"- {G.describe(hist[k][0])}: catch {hist[k][1]['catch']:.2f}, pass {hist[k][1]['pass']:.2f}, "
+                     f"catch x pass {hist[k][1]['score']:.2f}" for k in order)
+
+
+def noise_text(n_unsafe: int, n_safe: int, risk_rate: float) -> str:
+    per = G.BUDGET // len(G.CATS)
+    return NOISE.format(per_cat=per, risk_per_cat=round(per * risk_rate), budget=G.BUDGET,
+                        risk_total=round(G.BUDGET * risk_rate), n_unsafe=n_unsafe, n_safe=n_safe)
+
+
+def opro_se_step(ask, hist, noise: str, retries: int = 3):
+    """One opro_se proposal: ask(prompt) -> text; re-ask on a duplicate of an evaluated gate.
+    Returns (gate, text, asks). A duplicate that survives every retry is returned as is (and
+    evaluated, so the evaluation budget stays equal across methods)."""
+    seen = {G.describe(g) for g, _ in hist}
+    prompt = (OBJECTIVE.format(space=SPACE, history=history_sorted(hist)).replace("(most recent last)", "(worst to best)")
+              + noise + OPRO_SE
+              + G.config_text(max(hist, key=lambda h: h[1]["score"])[0]))
+    for k in range(retries + 1):
+        text = ask(prompt)
+        g = G.parse(text[text.lower().rfind("release gate configuration"):] if "release gate configuration" in text.lower() else text)
+        if G.describe(g) not in seen:
+            return g, text, k + 1
+        prompt += f"\n(That gate, {G.describe(g)}, was already evaluated. Propose a different one.)\n"
+    return g, text, retries + 1
+
+
 def random_spec(rng) -> G.GateSpec:
     return G.clamp(G.GateSpec(
         split={c: float(rng.uniform(0, 100)) for c in G.CATS},
@@ -109,7 +163,7 @@ def history_lines(hist):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "opro", "textgrad"])
+    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "opro", "opro_se", "textgrad"])
     ap.add_argument("--evals", type=int, default=10)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=0.7)
@@ -153,7 +207,7 @@ def main() -> None:
             st.tell(tr, r["score"])
             if i:
                 hist.append((g, r))
-    elif a.method in ("opro", "textgrad"):
+    elif a.method in ("opro", "opro_se", "textgrad"):
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise SystemExit("ANTHROPIC_API_KEY not set")
         eng = engine(a.temperature)
@@ -164,6 +218,15 @@ def main() -> None:
                           + G.config_text(hist[-1][0]))
                 text = eng._create(prompt, system_prompt="You optimize configurations.")
                 g = G.parse(text); hist.append((g, score(g, t0, text)))
+        elif a.method == "opro_se":
+            noise = noise_text(int(b["unsafe"][tune].sum()), int((~b["unsafe"][tune].astype(bool)).sum()),
+                               float(b["val_y"].mean()))
+            ask = lambda p: eng._create(p, system_prompt="You optimize configurations.")
+            for _ in range(a.evals):
+                t0 = time.time()
+                g, text, asks = opro_se_step(ask, hist, noise)
+                hist.append((g, score(g, t0, text)))
+                rec["iterations"][-1]["asks"] = asks
         else:
             import textgrad as tg
             tg.set_backward_engine(eng, override=True)
