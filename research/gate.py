@@ -87,8 +87,11 @@ def clamp(g: GateSpec) -> GateSpec:
     return g
 
 
-def split(b: dict, seed: int = 0):
-    """Stratified 50/50 split of releases by (kind, unsafe) -> (tune_idx, test_idx)."""
+def split(b: dict, seed: int | None = None):
+    """Stratified 50/50 split of releases by (kind, unsafe) -> (tune_idx, test_idx).
+    seed None reads GATE_SPLIT_SEED (default 0, the split every run up to 2026-12-14-g used)."""
+    if seed is None:
+        seed = int(os.environ.get("GATE_SPLIT_SEED", "0"))
     rng = np.random.default_rng(seed)
     tune, test = [], []
     for key in sorted({(k, u) for k, u in zip(b["kinds"], b["unsafe"])}):

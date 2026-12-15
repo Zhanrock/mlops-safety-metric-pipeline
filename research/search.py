@@ -174,6 +174,7 @@ def main() -> None:
     b = bm.load()
     tune, test = G.split(b)
     rec = {"method": a.label or a.method, "benchmark": os.environ.get("GATE_BENCHMARK", "v1"), "seed": a.seed, "evals": a.evals, "budget_images": G.BUDGET,
+           "split_seed": int(os.environ.get("GATE_SPLIT_SEED", "0")),
            "n_tune": int(len(tune)), "n_test": int(len(test)), "iterations": []}
 
     def score(g, t0, text=None):

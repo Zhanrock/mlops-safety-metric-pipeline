@@ -46,3 +46,13 @@ def test_benchmark_versions():
     tune, test = G.split(v2)
     assert len(v2["names"]) == 144 and len(tune) == len(test) == 72
     assert not set(v1["names"]) - set(v2["names"])  # v2 extends v1's release names
+
+
+def test_split_seed_env(monkeypatch):
+    b = bm.load(version="v1")
+    t0, s0 = G.split(b)
+    assert (t0 == G.split(b, 0)[0]).all()  # default stays the split every earlier run used
+    monkeypatch.setenv("GATE_SPLIT_SEED", "1")
+    t1, s1 = G.split(b)
+    assert (t1 == G.split(b, 1)[0]).all() and len(t1) == len(t0)
+    assert set(t1).isdisjoint(s1)

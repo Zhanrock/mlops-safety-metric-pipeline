@@ -156,3 +156,17 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   gate-design findings. $0. Budget $1.447 of $1.50 spent, $0.053 left.
 - Next (free): what the tuned gates do differently from the default (per-fault catch rates on TEST,
   which subtle faults each gate misses); figure of TEST score vs evaluations.
+
+## 2026-12-15-a — split robustness: two new TUNE/TEST partitions of v2 (free)
+- default, random, tpe, tpe3 on v2, 40 evals, 15 seeds (0-14), 150 images, on **TUNE/TEST split seeds 1
+  and 2** (new: method suffix `~k` sets `GATE_SPLIT_SEED`; plain names keep split 0, so every earlier
+  result is unchanged). Split 0 for these four methods is run g.
+- Why: every number so far comes from one stratified partition of v2's releases. This checks whether
+  the gate-design findings (default gate ~0.5 because it blocks about half the safe releases; tuned
+  gates ~0.75-0.79 at 40 evals; TPE > random only with more evals) hold on other partitions. Local check:
+  the default gate scores TEST 0.469 (split 1) and 0.473 (split 2) vs 0.534 on split 0.
+- Limit: opro_se cannot be rerun on the new splits (budget), so the LLM sample-efficiency result stays
+  a split-0 result and goes into threats to validity as such.
+- Pre-stated: per split, default vs tuned methods at k = 10 / 40 (one-sided Mann-Whitney); tpe vs random
+  at k = 40; whether the ranking of split 0 repeats.
+- Cost $0. Budget: $1.447 of $1.50 spent, $0.053 left (sum of api_usage.usd over results a-g).
