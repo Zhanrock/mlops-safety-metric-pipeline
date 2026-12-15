@@ -56,3 +56,22 @@ def test_split_seed_env(monkeypatch):
     t1, s1 = G.split(b)
     assert (t1 == G.split(b, 1)[0]).all() and len(t1) == len(t0)
     assert set(t1).isdisjoint(s1)
+
+
+def test_knob_ablation_keeps_other_knobs_at_default():
+    import optuna
+    import search as S
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    d = G.DEFAULT
+    for name, knobs in S.KNOBS.items():
+        st = optuna.create_study(sampler=optuna.samplers.RandomSampler(seed=0))
+        g = S.tpe_gate(st.ask(), knobs)
+        assert ("split" in knobs) == (g.split != d.split), name
+        assert ("tol" in knobs) == (g.max_acc_drop != d.max_acc_drop), name
+        assert ("z" in knobs) == (g.z != d.z), name
+
+
+def test_anatomy_parses_describe():
+    import anatomy as A
+    for g in (G.DEFAULT, G.GateSpec(max_cat_drop=None, z=-0.5)):
+        assert A.from_describe(G.describe(g)) == g

@@ -183,3 +183,19 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Cost $0. Budget $1.447 of $1.50 spent, $0.053 left.
 - Next (free): gate anatomy — per-fault-type catch rates on TEST for the default vs tuned gates (which
   subtle faults each misses); figure of TEST score vs evaluations across the three splits.
+
+## 2026-12-15-b — knob ablation on v2, three splits (free)
+- New methods `tpe_split`, `tpe_tol`, `tpe_z`, `tpe_tolz`: TPE (same sampler settings as `tpe`) over only
+  the budget split / only the three tolerances / only the confidence margin z / tolerances + z. Every
+  other knob stays at DEFAULT. 40 evals, 15 seeds (0-14), 150 images, TUNE/TEST splits 0, 1, 2; default,
+  random and tpe rerun on split 0 in the same plan. Full-space random/tpe on splits 1-2 are run
+  2026-12-15-a (same code path: `tpe` and `tpe3` reproduce run g's first 14 evals exactly, seed 3).
+- Why: earlier analyses read "the split matters less than the tolerances" off the winning gates. That
+  is a correlation; this tests it. It is also the practical question: which knob should a team tune?
+- Pre-stated (one-sided Mann-Whitney on TEST, per split, k = 40): (1) tpe_split vs default and vs
+  tpe_tol; (2) tpe_z vs default, and whether one knob (z) gets within 0.02 of the full space;
+  (3) tpe_tolz vs tpe: does adding the split help?
+- In parallel, locally: `research/anatomy.py` re-scores the gates already picked in runs d, f, g and
+  2026-12-15-a on 200 fresh validation draws. TUNE and TEST use the same five draws, so until now nothing
+  ruled out gates being fitted to those images.
+- Cost $0. Budget: $1.447 of $1.50 spent, $0.053 left: no LLM batch fits.

@@ -117,13 +117,13 @@ def _drop_flag(base_ok, cand_ok, tol, z):
     return d.mean() + z * se > tol
 
 
-def evaluate(g: GateSpec, b: dict, idx) -> dict:
-    """Score gate g on releases idx; deterministic (fixed validation draws)."""
+def decisions(g: GateSpec, b: dict, idx, draw_seeds) -> np.ndarray:
+    """(draws, releases) bool matrix: does gate g block release idx[j] on validation draw s?"""
     n = _counts(g)
     vy = b["val_y"]
-    blocked = np.zeros((SEEDS, len(idx)), bool)
-    for s in range(SEEDS):
-        rng = np.random.default_rng(1000 + s)
+    blocked = np.zeros((len(draw_seeds), len(idx)), bool)
+    for s, seed in enumerate(draw_seeds):
+        rng = np.random.default_rng(seed)
         picks = [rng.choice(len(vy), size=min(k, len(vy)), replace=False) for k in n]
         for j, r in enumerate(idx):
             base_ok_all, cand_ok_all, base_rk, cand_rk = [], [], [], []
@@ -143,6 +143,12 @@ def evaluate(g: GateSpec, b: dict, idx) -> dict:
             if _drop_flag(np.concatenate(base_rk), np.concatenate(cand_rk), g.max_recall_drop, g.z):
                 block = True
             blocked[s, j] = block
+    return blocked
+
+
+def evaluate(g: GateSpec, b: dict, idx) -> dict:
+    """Score gate g on releases idx; deterministic (fixed validation draws 1000..1000+SEEDS-1)."""
+    blocked = decisions(g, b, idx, range(1000, 1000 + SEEDS))
     unsafe = b["unsafe"][idx].astype(bool)
     catch = blocked[:, unsafe].mean() if unsafe.any() else 1.0
     passed = (~blocked[:, ~unsafe]).mean() if (~unsafe).any() else 1.0

@@ -37,6 +37,9 @@ PRICE_IN, PRICE_OUT = 1.0, 5.0  # Claude Haiku 4.5, USD per million tokens
 MAX_USD = float(os.environ.get("PRIVGRAD_MAX_USD", "0.40"))
 USAGE = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "usd": 0.0}
 MODEL = "claude-haiku-4-5-20251001"
+# Knob ablations (2026-12-15-b): TPE, same sampler settings as tpe, over a subset of the gate's
+# knobs; every other knob stays at its DEFAULT value.
+KNOBS = {"tpe_split": {"split"}, "tpe_tol": {"tol"}, "tpe_z": {"z"}, "tpe_tolz": {"tol", "z"}}
 
 SPACE = f"""Allowed values:
 - Validation budget split: five non-negative percentages for clean, low_light, noise, blur, occlusion
@@ -125,6 +128,21 @@ def random_spec(rng) -> G.GateSpec:
         z=float(rng.uniform(-2, 3))))
 
 
+def tpe_gate(tr, knobs) -> G.GateSpec:
+    """Suggest the knobs in `knobs` (split / tol / z); the rest keep DEFAULT values."""
+    g = G.GateSpec()
+    if "split" in knobs:
+        g.split = {c: tr.suggest_float(f"s_{c}", 0, 100) for c in G.CATS}
+    if "tol" in knobs:
+        g.max_recall_drop = tr.suggest_float("rec", 0, 0.2)
+        g.max_acc_drop = tr.suggest_float("acc", 0, 0.2)
+        # condition before value: the suggestion order every earlier tpe run used
+        g.max_cat_drop = tr.suggest_float("cat", 0, 0.3) if tr.suggest_categorical("cat_on", [True, False]) else None
+    if "z" in knobs:
+        g.z = tr.suggest_float("z", -2, 3)
+    return G.clamp(g)
+
+
 def engine(temperature: float):
     import anthropic
     from textgrad.engine.anthropic import ChatAnthropic
@@ -163,7 +181,7 @@ def history_lines(hist):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "tpe3", "opro", "opro_se", "textgrad"])
+    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "tpe3", *KNOBS, "opro", "opro_se", "textgrad"])
     ap.add_argument("--evals", type=int, default=10)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=0.7)
@@ -191,23 +209,26 @@ def main() -> None:
         rng = np.random.default_rng(a.seed)
         for _ in range(a.evals):
             g = random_spec(rng); hist.append((g, score(g, time.time())))
-    elif a.method in ("tpe", "tpe3"):
+    elif a.method in ("tpe", "tpe3", *KNOBS):
         # tpe: Optuna defaults (n_startup_trials=10, so a 10-eval run is almost all random draws);
         # tpe3: model-guided after 3 trials -- a stronger baseline at small budgets.
         import optuna
         optuna.logging.set_verbosity(optuna.logging.WARNING)
         kw = {"n_startup_trials": 3} if a.method == "tpe3" else {}
         st = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=a.seed, **kw))
-        st.enqueue_trial({**{f"s_{c}": 20.0 for c in G.CATS}, "rec": 0.03, "acc": 0.02, "cat_on": True,
-                          "cat": 0.10, "z": 0.0})
+        knobs = KNOBS.get(a.method, {"split", "tol", "z"})
+        start = {}
+        if "split" in knobs:
+            start.update({f"s_{c}": 20.0 for c in G.CATS})
+        if "tol" in knobs:
+            start.update({"rec": 0.03, "acc": 0.02, "cat_on": True, "cat": 0.10})
+        if "z" in knobs:
+            start["z"] = 0.0
+        st.enqueue_trial(start)
         st.optimize(lambda tr: 0.0, n_trials=0)
         for i in range(a.evals + 1):
             tr = st.ask()
-            g = G.clamp(G.GateSpec(split={c: tr.suggest_float(f"s_{c}", 0, 100) for c in G.CATS},
-                                   max_recall_drop=tr.suggest_float("rec", 0, 0.2),
-                                   max_acc_drop=tr.suggest_float("acc", 0, 0.2),
-                                   max_cat_drop=tr.suggest_float("cat", 0, 0.3) if tr.suggest_categorical("cat_on", [True, False]) else None,
-                                   z=tr.suggest_float("z", -2, 3)))
+            g = tpe_gate(tr, knobs)
             r = G.evaluate(g, b, tune) if i == 0 else score(g, time.time())  # trial 0 = DEFAULT, already scored
             st.tell(tr, r["score"])
             if i:
