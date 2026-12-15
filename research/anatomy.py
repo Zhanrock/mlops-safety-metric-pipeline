@@ -3,16 +3,18 @@ anatomy.py -- re-score committed gates on fresh validation draws, and by fault t
 ==================================================================================
 Run by hand; no LLM, no search: it only reads results/*/ JSONs (benchmark v2, 150 images).
 
-Two questions about the gates each method picked on TUNE:
+Three questions about the gates each method picked on TUNE:
 1. Draw robustness. gate.evaluate() scores TUNE and TEST on the same five validation draws, so a
    tuned gate could be fitted to those images even though the TEST releases are unseen. Here each
    picked gate is re-scored on TEST with DRAWS fresh draws (seeds 5000+), never used by any search.
-2. Anatomy. Catch rate per fault type and severity, and pass rate on benign retrains.
+2. Hand gates (--hand). How good is a gate nobody searched for: DEFAULT tolerances and uniform split,
+   with z on a small grid and the per-category check on or off? Written as rows with method "hand".
+3. Anatomy. Catch rate per fault type and severity, and pass rate on benign retrains.
 
 The picks are exactly the committed ones (best TUNE score among DEFAULT + first k proposals); the
 script first checks that it reproduces every picked gate's committed TEST score on the old draws.
 
-    GATE_BENCHMARK=v2 python research/anatomy.py --out results/anatomy/2026-12-15.json
+    GATE_BENCHMARK=v2 python research/anatomy.py --hand --out results/anatomy/2026-12-15.json
 """
 from __future__ import annotations
 
@@ -42,6 +44,9 @@ for _m in ("default", "random", "tpe", "tpe3"):
         SOURCES[(_m, _k)] = ["2026-12-15-a"]
 
 
+HAND = [G.GateSpec(max_cat_drop=cat, z=z) for cat in (0.10, None) for z in (-1.645, -1.0, -0.5, 0.0, 1.0, 1.645)]
+
+
 def from_describe(s: str) -> G.GateSpec:
     """Inverse of gate.describe (the form in which every committed iteration names its gate)."""
     m = re.fullmatch(r"split (\S+), recall (\S+), acc (\S+), cat (\S+), z (\S+)", s)
@@ -65,12 +70,17 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--draws", type=int, default=200)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--hand", action="store_true", help="add the hand-set gates (splits 0-2)")
+    ap.add_argument("--ablation", default=None, help="run id of the knob ablation; replaces the default sources")
     a = ap.parse_args()
+    sources = SOURCES
+    if a.ablation:
+        sources = {(m, k): [a.ablation] for m in ("tpe_split", "tpe_tol", "tpe_z", "tpe_tolz") for k in (0, 1, 2)}
     b = bm.load(version="v2")
     unsafe = b["unsafe"].astype(bool)
     fault = np.array(["missing_category" if f.startswith("missing_") else f for f in b["faults"]])
     picks, rows, mismatch = [], [], []
-    for (method, sp), runs in SOURCES.items():
+    for (method, sp), runs in sources.items():
         label = method if sp == 0 else f"{method}~{sp}"
         for run in runs:
             for f in sorted(glob.glob(str(ROOT / "results" / run / f"{label}_r*.json"))):
@@ -80,6 +90,12 @@ def main() -> None:
                     best = max(range(len(its)), key=lambda i: its[i]["tune"]["score"])
                     it = its[best]
                     picks.append((method, sp, k, d["seed"], run, f, it))
+    if a.hand:
+        for sp in (0, 1, 2):
+            tune, test = G.split(b, sp)
+            for g in HAND:
+                it = {"gate": G.describe(g), "tune": G.evaluate(g, b, tune), "test": G.evaluate(g, b, test)}
+                picks.append(("hand", sp, 0, None, None, None, it))
     todo = sorted({(p[6]["gate"], p[1]) for p in picks})
     with Pool() as pool:
         cache = dict(zip(todo, pool.starmap(_score, [(t, sp, a.draws) for t, sp in todo], chunksize=1)))

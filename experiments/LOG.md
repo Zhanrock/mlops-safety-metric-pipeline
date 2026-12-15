@@ -199,3 +199,20 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   2026-12-15-a on 200 fresh validation draws. TUNE and TEST use the same five draws, so until now nothing
   ruled out gates being fitted to those images.
 - Cost $0. Budget: $1.447 of $1.50 spent, $0.053 left: no LLM batch fits.
+
+## 2026-12-15-b — results: tune the tolerances, not the split; all earlier scores were optimistic (`results/2026-12-15-b/analysis.md`)
+- **Measurement problem found:** TUNE and TEST scores share the same five validation draws. On 200 fresh
+  draws tuned gates lose 0.02-0.08 (split 0: tpe@40 0.788 -> 0.724, opro_se@10 0.775 -> 0.710, default
+  0.534 -> 0.511). Committed results are not edited; the paper reports fresh-draw scores next to them and
+  bases claims on the fresh ones. Tuned still beats default on every split.
+- **Knob ablation (fresh draws):** TPE over the three tolerances only scores 0.750 / 0.698 / 0.700 at 10 evals
+  (splits 0 / 1 / 2), above the full space (0.669 / 0.626 / 0.647; p < 0.001 each). Tuning only the split gives
+  0.53-0.57. z alone nearly matches the full space at 40 evals.
+- **LLM claim weakened:** opro_se@10 still beats full-space tpe@10 (p = 0.004) and tpe3@10 (p = 0.016) on fresh
+  draws, but tolerances-only TPE beats opro_se@10 (0.750 vs 0.710, p = 0.023) at no cost.
+- **Hand gate:** default tolerances, per-category check off, z = -0.5 is the best of 12 on TUNE on all three
+  splits and scores 0.754 / 0.699 / 0.726, level with the best searches.
+- Cost $0. Budget $1.447 of $1.50 spent, $0.053 left.
+- Next (free): benchmark v3 on a second dataset, with separate validation draws for TUNE and TEST built
+  in, as a confirmation: pre-state "tolerances only > full space > split only" and the hand gate
+  (check off, z = -0.5) before building it.
