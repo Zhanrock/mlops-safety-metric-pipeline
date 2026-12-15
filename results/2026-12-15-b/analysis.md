@@ -39,7 +39,8 @@ Fresh-draw TEST catch x pass, 15 seeds, mean ± sd (committed five-draw score in
 | budget split only | 40 | 0.588 ± 0.043 (0.729) | 0.547 ± 0.059 (0.703) | 0.576 ± 0.061 (0.736) |
 | everything (tpe) | 40 | 0.724 ± 0.040 (0.788) | 0.676 ± 0.046 (0.728) | 0.677 ± 0.081 (0.739) |
 
-Pre-stated questions (one-sided Mann-Whitney, k = 40, fresh draws, uncorrected):
+Pre-stated questions (one-sided Mann-Whitney, k = 40, uncorrected). They were stated for the five-draw TEST
+score; after section 1 they are answered here on fresh draws, a choice made after seeing both:
 1. **Split only** improves a little on the default (0.55-0.59 vs 0.46-0.51) and is far below tolerances only
    (p < 1e-4 on every split). Its five-draw score looked good (0.70-0.74) and loses 0.14-0.16 on fresh
    draws: most of what split tuning finds is luck in those five draws.
@@ -47,13 +48,13 @@ Pre-stated questions (one-sided Mann-Whitney, k = 40, fresh draws, uncorrected):
    every split (+0.013 / -0.005 / +0.032).
 3. Adding the split to tolerances + z does not help: tpe_tolz is level or ahead (p = 0.053 / 0.13 / 0.75).
 Tolerances only beats the full space at 10 evals on every split (p < 0.001), and at 40 on two of three
-(p = 0.0009 / 0.007 / 0.27). Its spread over seeds is also 3-10x smaller. Every tolerances-only
+(p = 0.0009 / 0.007 / 0.27). Its spread over seeds is also 2.5-11x smaller. Every tolerances-only
 pick at 40 evals switches the per-category check off.
 
 ## 3. The LLM result, restated
 On split 0 at 10 evals, TPE over tolerances only (0.750) beats opro_se (0.710; p = 0.023), which searches the
 full space. So opro_se's win over full-space TPE is real, but a smaller search space does at least as
-well for free. 8 of opro_se's 15 picks keep the uniform split, i.e. it partly avoids the knob that
+well for free. 7 of opro_se's 15 picks keep the uniform split, i.e. it partly avoids the knob that
 hurts. **The LLM is not the best way to tune this gate; the paper must not claim it is.**
 
 ## 4. A gate nobody searched for
