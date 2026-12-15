@@ -170,3 +170,16 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Pre-stated: per split, default vs tuned methods at k = 10 / 40 (one-sided Mann-Whitney); tpe vs random
   at k = 40; whether the ranking of split 0 repeats.
 - Cost $0. Budget: $1.447 of $1.50 spent, $0.053 left (sum of api_usage.usd over results a-g).
+
+## 2026-12-15-a — results: gate-design findings replicate on new splits; LLM result stays split-0 only (`results/2026-12-15-a/analysis.md`)
+- Default gate TEST catch x pass 0.534 / 0.469 / 0.473 on splits 0 / 1 / 2, passing only 51-55% of safe
+  releases on each. Tuned methods beat it on every split (p < 1e-4), +0.17-0.20 at 10 evals,
+  +0.21-0.29 at 40.
+- TPE vs random at 40 evals is split-dependent (tpe p = 0.026 / 0.23 / 0.15; tpe3 0.049 / 0.008 / 0.068).
+  tpe3's 10-eval edge over tpe on split 0 does not replicate (p = 0.69 / 0.36).
+- Split 0 is the easiest partition for tuned gates (k = 40: 0.75-0.79 vs 0.72-0.76). opro_se@10's win is
+  a split-0 result; rerunning it on splits 1-2 would cost ~$0.81 (30 jobs x $0.027), above the $0.053
+  left. Threats to validity must say so.
+- Cost $0. Budget $1.447 of $1.50 spent, $0.053 left.
+- Next (free): gate anatomy — per-fault-type catch rates on TEST for the default vs tuned gates (which
+  subtle faults each misses); figure of TEST score vs evaluations across the three splits.
