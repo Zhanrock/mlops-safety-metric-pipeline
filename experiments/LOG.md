@@ -253,3 +253,8 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   same way.
 - TEST on v3 = `gate.evaluate_test` (200 draws, pool B); v1/v2 scoring is unchanged (tested).
 - Runs: GitHub allows 256 jobs per run, so 2026-12-16-a covers splits 0 and 1 (210 jobs) and 2026-12-16-b split 2 (105).
+
+## 2026-12-16-a — failed: benchmark file missing from the commit; relaunched as b and c
+- `.gitignore` excluded the new v3 cache, so every job of run a stops at loading the benchmark. No gate was scored.
+  `.gitignore` now lets pinned benchmark files through. Plan unchanged: run 2026-12-16-b = splits 0 and 1 (210
+  jobs), run 2026-12-16-c = split 2 (105 jobs). Hypotheses and analysis as pre-registered under 2026-12-16-a. $0.
