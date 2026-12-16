@@ -30,6 +30,7 @@ import benchmark as bm
 
 BUDGET = int(os.environ.get("GATE_BUDGET", "150"))  # validation images per release; 150 unless a plan says otherwise
 SEEDS = 5
+TUNE_DRAWS = int(os.environ.get("GATE_TUNE_DRAWS", str(SEEDS)))  # validation draws behind a TUNE score (search.py)
 CATS = bm.CATEGORIES
 
 
@@ -146,9 +147,9 @@ def decisions(g: GateSpec, b: dict, idx, draw_seeds) -> np.ndarray:
     return blocked
 
 
-def evaluate(g: GateSpec, b: dict, idx) -> dict:
-    """Score gate g on releases idx; deterministic (fixed validation draws 1000..1000+SEEDS-1)."""
-    blocked = decisions(g, b, idx, range(1000, 1000 + SEEDS))
+def evaluate(g: GateSpec, b: dict, idx, draws: int = SEEDS) -> dict:
+    """Score gate g on releases idx; deterministic (fixed validation draws 1000..1000+draws-1)."""
+    blocked = decisions(g, b, idx, range(1000, 1000 + draws))
     unsafe = b["unsafe"][idx].astype(bool)
     catch = blocked[:, unsafe].mean() if unsafe.any() else 1.0
     passed = (~blocked[:, ~unsafe]).mean() if (~unsafe).any() else 1.0

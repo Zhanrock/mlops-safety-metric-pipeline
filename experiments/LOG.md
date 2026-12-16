@@ -278,3 +278,30 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   `python research/confirm.py v3 --runs 2026-12-16-b 2026-12-16-c --out results/anatomy/2026-12-16-v3.json` (about
   10 minutes on 2 cores) and report H1-H5 as pre-registered, failed ones included.
 - Then the paper: v3 in the benchmark, experiments and threats sections (four TODOs wait on it).
+
+## 2026-12-16-b and -c — results: v3 confirms some of the v2 findings, not all (`results/2026-12-16-c/analysis.md`)
+- Pre-registered verdicts (duplicate-free TEST, 3 splits x 15 seeds): **H1 confirmed** (tpe@40 > default, +0.055 to +0.060);
+  **H2 not confirmed** (tolerances only vs full space at 10 evals: +0.01 / -0.01 / -0.04); **H3 partly** (tolerances > split
+  at 40 evals on splits 0 and 1 only); **H4 partly** (the hand gate is at least level with tolerance tuning on all splits, but
+  its interval over the default touches 0 on split 1); **H5 confirmed** (z only is level with the full space).
+- TEST catch x pass at 40 evals, splits 0 / 1 / 2: default 0.463 / 0.450 / 0.455, random 0.548 / 0.519 / 0.522, tpe 0.523 /
+  0.508 / 0.517, tolerances only 0.562 / 0.497 / 0.506, hand gate (fixed on v2) 0.590 / 0.535 / 0.585.
+- "Default gates block about half the safe releases" now holds on two datasets and two model families. "Tune the tolerances,
+  not the split" is a v2 result that v3 does not support at 10 evals; the paper must say so. TPE never beats random on v3.
+- $0. Budget $1.447 of $1.50 spent, $0.053 left: one LLM job at most, so no LLM batch. LLM methods were not run on v3.
+
+## 2026-12-16-d — does a less noisy TUNE score fix tuning on v3? (free; written before the run)
+- Every search so far saw TUNE scores from five validation draws. New plan key `tune_draws` (`GATE_TUNE_DRAWS`): TUNE
+  is scored on 100 draws from pool A; the first five are the old ones. TEST (pool B, 200 draws), gate budget at
+  decision time (150 images), space, seeds, evaluation count: unchanged. 5 draws reproduces run b exactly (checked:
+  tpe~1 seed 3, 41 evaluations).
+- random, tpe, tpe_split, tpe_tol, tpe_z; splits 0-2; seeds 0-14; 40 evals: 225 jobs. The default is evaluation 0 of every
+  job (its TEST score does not depend on TUNE draws). Control: the same cells at 5 draws, runs 2026-12-16-b and -c.
+- What it costs a team: no larger budget per release, but tuning on 100 draws uses the whole 800-image pool A,
+  labelled, where five draws use part of it. It is a different setting, not a free lunch.
+- Pre-stated (one-sided Mann-Whitney on TEST, k = 40, per split; same confirmed / partly / not rule; duplicate-free verdict):
+  - D1: 100 draws beats 5 draws, separately for tpe, tpe_split and random.
+  - D2: at 100 draws, tpe_tol@10 > tpe@10 (H2 again, with the noise reduced).
+  - D3: at 100 draws, tpe@40 is at most 0.02 below the hand gate (check off, z = -0.5).
+- v3 has been looked at now, so D1-D3 are follow-ups on known data, not a fresh confirmation. If D1 fails, the loss comes from
+  the releases (74 tune releases) or from pool A vs pool B, not from draw noise.

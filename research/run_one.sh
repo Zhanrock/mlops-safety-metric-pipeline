@@ -9,10 +9,11 @@
 # Optional plan.json "max_usd": {"<method>": usd} caps that method's API spend per job.
 # Optional plan.json "seed_offset": n runs repeat r with seed r+n (file stays <method>_r<r>.json;
 # the JSON records the seed), so a later batch can add new seeds to an earlier one.
+# Optional plan.json "tune_draws": n scores TUNE on n validation draws (GATE_TUNE_DRAWS, default 5).
 set -euo pipefail
 M=$1; R=$2; O=$3
-read EVALS TEMP BENCH OFF CAP < <(python -c "import json;p=json.load(open('experiments/plan.json'));print(p['evals'],p.get('temperature',0.7),p.get('benchmark','v1'),p.get('seed_offset',0),p.get('max_usd',{}).get('$M',''))")
-export GATE_BENCHMARK=$BENCH
+read EVALS TEMP BENCH OFF DRAWS CAP < <(python -c "import json;p=json.load(open('experiments/plan.json'));print(p['evals'],p.get('temperature',0.7),p.get('benchmark','v1'),p.get('seed_offset',0),p.get('tune_draws',5),p.get('max_usd',{}).get('$M',''))")
+export GATE_BENCHMARK=$BENCH GATE_TUNE_DRAWS=$DRAWS
 if [ -n "${CAP:-}" ]; then export PRIVGRAD_MAX_USD=$CAP; fi
 M0=${M%~*}
 if [ "$M0" != "$M" ]; then export GATE_SPLIT_SEED=${M##*~}; fi

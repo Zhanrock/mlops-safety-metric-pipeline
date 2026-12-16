@@ -88,3 +88,12 @@ def test_v3_scores_test_on_its_own_images():
     v2 = bm.load(version="v2")
     _, te = G.split(v2)
     assert G.evaluate_test(g, v2, te) == G.evaluate(g, v2, te)  # v1/v2 scoring unchanged
+
+
+def test_tune_draws_default_is_five_and_extends():
+    b = bm.load(version="v1")
+    tune, _ = G.split(b)
+    assert G.TUNE_DRAWS == G.SEEDS == 5
+    assert G.evaluate(G.DEFAULT, b, tune) == G.evaluate(G.DEFAULT, b, tune, 5)
+    five = G.decisions(G.DEFAULT, b, tune, range(1000, 1005))
+    assert (G.decisions(G.DEFAULT, b, tune, range(1000, 1020))[:5] == five).all()  # more draws extend the same sequence

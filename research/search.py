@@ -192,11 +192,12 @@ def main() -> None:
     b = bm.load()
     tune, test = G.split(b)
     rec = {"method": a.label or a.method, "benchmark": os.environ.get("GATE_BENCHMARK", "v1"), "seed": a.seed, "evals": a.evals, "budget_images": G.BUDGET,
+           "tune_draws": G.TUNE_DRAWS,
            "split_seed": int(os.environ.get("GATE_SPLIT_SEED", "0")),
            "n_tune": int(len(tune)), "n_test": int(len(test)), "iterations": []}
 
     def score(g, t0, text=None):
-        r_t, r_s = G.evaluate(g, b, tune), G.evaluate_test(g, b, test)
+        r_t, r_s = G.evaluate(g, b, tune, G.TUNE_DRAWS), G.evaluate_test(g, b, test)
         rec["iterations"].append({"iteration": len(rec["iterations"]), "gate": G.describe(g),
                                   "config": text or G.config_text(g), "tune": r_t, "test": r_s,
                                   "seconds": round(time.time() - t0, 2)})
@@ -229,7 +230,7 @@ def main() -> None:
         for i in range(a.evals + 1):
             tr = st.ask()
             g = tpe_gate(tr, knobs)
-            r = G.evaluate(g, b, tune) if i == 0 else score(g, time.time())  # trial 0 = DEFAULT, already scored
+            r = hist[0][1] if i == 0 else score(g, time.time())  # trial 0 = DEFAULT, already scored
             st.tell(tr, r["score"])
             if i:
                 hist.append((g, r))
