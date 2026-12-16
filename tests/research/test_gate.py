@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "research"))
+import numpy as np  # noqa: E402
 import benchmark as bm  # noqa: E402
 import gate as G  # noqa: E402
 
@@ -97,3 +98,12 @@ def test_tune_draws_default_is_five_and_extends():
     assert G.evaluate(G.DEFAULT, b, tune) == G.evaluate(G.DEFAULT, b, tune, 5)
     five = G.decisions(G.DEFAULT, b, tune, range(1000, 1005))
     assert (G.decisions(G.DEFAULT, b, tune, range(1000, 1020))[:5] == five).all()  # more draws extend the same sequence
+
+
+def test_fast_decisions_match_gate():
+    import gap
+    b = bm.load(version="v2")
+    rng = np.random.default_rng(3)
+    import search as S
+    for g in [G.DEFAULT, G.GateSpec(max_cat_drop=None, z=-0.5)] + [S.random_spec(rng) for _ in range(6)]:
+        assert (gap.fast_decisions(g, b, range(1000, 1006)) == G.decisions(g, b, range(len(b["names"])), range(1000, 1006))).all()

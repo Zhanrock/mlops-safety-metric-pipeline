@@ -305,3 +305,28 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   - D3: at 100 draws, tpe@40 is at most 0.02 below the hand gate (check off, z = -0.5).
 - v3 has been looked at now, so D1-D3 are follow-ups on known data, not a fresh confirmation. If D1 fails, the loss comes from
   the releases (74 tune releases) or from pool A vs pool B, not from draw noise.
+
+## 2026-12-16-d — local result while the GitHub job waits for runners: draw noise is most of the loss on v3
+- The workflow was still queued (runners shared with PrivGrad) when this was written. The batch is deterministic, so the same
+  225 cells were run locally with a vectorised scorer (`research/gap.py`, tested equal to `gate.decisions`).
+  Output: `results/anatomy/2026-12-16-v3-draws-local.json`. **Provisional until the CI files reproduce it.**
+- Pre-stated tests (duplicate-free, TEST at 40 evals, splits 0 / 1 / 2, 100 draws minus 5 draws):
+  - **D1 confirmed for tpe** (+0.058 / +0.034 / +0.038; p = 0.005 / 0.019 / 0.003) **and tpe_split** (+0.040 / +0.049 /
+    +0.036; p <= 0.007); **not for random** (+0.01 to +0.02, p > 0.24). Unplanned: tpe_tol gains (p <= 0.032 on each),
+    tpe_z does not (-0.023 / +0.005 / +0.007).
+  - **D2 confirmed:** with 100 draws tolerances only beats the full space at 10 evals on every split (+0.050 / +0.034 /
+    +0.050; p = 0.006 / 0.023 / 0.002). H2 stays reported as failed: it was stated for five draws.
+  - **D3 partly:** tpe@40 minus the hand gate is -0.003 / +0.015 / -0.032, so split 2 misses the 0.02 margin.
+  - At 40 evals tolerances only still does not beat split only on split 2 (-0.023). TPE leads random by 0.013-0.018, p > 0.06.
+- Diagnosis with fixed gates (`research/gap.py`, `results/anatomy/2026-12-16-v3-gap.json`, `-v2-gap.json`; uses TEST, so explanatory
+  only, twins included): from 40 random full-space gates, picking on 200 instead of 5 draws of the same TUNE releases gains
+  +0.056 / +0.038 / +0.042 on v3 and +0.031 / +0.044 / +0.041 on v2. After that, the other image pool costs at
+  most 0.02 and the other releases at most 0.01 on v3. v3's ceiling is also low: the best of 300 random full-space gates
+  scores 0.57-0.61 on TEST, against 0.75-0.78 on v2.
+- Caveat: 100 draws use the whole labelled tuning pool. The per-release budget stays 150 images.
+- Budget unchanged: $1.447 of $1.50 spent, $0.053 left. **An LLM method on v3 would need about $1.20 (45 opro_se jobs at
+  $0.027) or $0.40 for one split; only Krittaphas can raise total_usd.**
+- Next run: when `results/2026-12-16-d/status.md` exists, run `python research/confirm_draws.py --new results/2026-12-16-d --old
+  results/2026-12-16-b results/2026-12-16-c --out results/anatomy/2026-12-16-v3-draws.json`, compare with the local file, write
+  `results/2026-12-16-d/analysis.md` and drop the matching TODO in the paper. If the job failed and nothing is queued, push any
+  real commit. Then (free): the same 100-draw comparison on v2, where all the knob findings were made.
