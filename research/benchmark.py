@@ -176,7 +176,11 @@ def load(rebuild: bool = False, version: str | None = None) -> dict:
     cache = CACHE_DIR / f"benchmark_{version}.npz"
     if cache.exists() and not rebuild:
         return dict(np.load(cache, allow_pickle=False))
-    b = build(version=version)
+    if version == "v3":  # second dataset, disjoint TUNE / TEST validation images
+        from benchmark_v3 import build as build_v3
+        b = build_v3()
+    else:
+        b = build(version=version)
     cache.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(cache, **b)
     return b

@@ -7,6 +7,8 @@ than search. Separate from the demo pipeline in `src/`.
 
 - `benchmark.py`: 49 model releases (benign retrains and fault-injected mutants) with
   production-measured safety labels; offline, built from scikit-learn's digits.
+- `benchmark_v3.py`: confirmation benchmark (Fashion-MNIST, MLP detector, separate image pools for
+  TUNE and TEST); hypotheses pre-registered in `experiments/LOG.md`, 2026-12-16-a.
 - `gate.py`: the configurable gate, its text form, and catch x pass scoring on
   tune / test halves of the releases.
 - `search.py`: default, random, TPE, OPRO (LLM proposes) and TextGrad (LLM critique + update).

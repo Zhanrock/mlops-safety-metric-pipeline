@@ -159,3 +159,27 @@ def describe(g: GateSpec) -> str:
     sp = "/".join(f"{g.split[c]:g}" for c in CATS)
     cat = "off" if g.max_cat_drop is None else f"{g.max_cat_drop:g}"
     return f"split {sp}, recall {g.max_recall_drop:g}, acc {g.max_acc_drop:g}, cat {cat}, z {g.z:g}"
+
+
+TEST_DRAWS = range(5000, 5200)  # v3 only: TEST is scored on 200 draws from its own image pool
+
+
+def evaluate_test(g: GateSpec, b: dict, idx) -> dict:
+    """TEST score. v1/v2: evaluate(), i.e. the same five draws as TUNE (known flaw, see LOG 2026-12-15-b).
+    v3 carries a second validation pool (test_val_*): 200 draws from images TUNE never uses."""
+    if "test_val_pred" not in b:
+        return evaluate(g, b, idx)
+    return rates(decisions(g, test_view(b), idx, TEST_DRAWS), b["unsafe"][idx].astype(bool))
+
+
+def test_view(b: dict) -> dict:
+    """b with the validation pool replaced by the TEST pool."""
+    return {**b, "val_pred": b["test_val_pred"], "val_y": b["test_val_y"], "base_val": b["test_base_val"]}
+
+
+test_view.__test__ = False  # not a pytest test
+
+
+def rates(blocked: np.ndarray, unsafe: np.ndarray) -> dict:
+    catch, passed = float(blocked[:, unsafe].mean()), float((~blocked[:, ~unsafe]).mean())
+    return {"catch": catch, "pass": passed, "score": catch * passed}

@@ -5,7 +5,7 @@
 # A method written as tpe@75 runs tpe with a 75-image validation budget (GATE_BUDGET);
 # plain names use 150. A suffix ~<k> (e.g. tpe3~1, tpe@75~2) uses TUNE/TEST split seed k
 # (GATE_SPLIT_SEED; plain names use split 0, the split of every run up to 2026-12-14-g).
-# Optional plan.json "benchmark": "v1" (default) or "v2" (see research/benchmark.py).
+# Optional plan.json "benchmark": "v1" (default), "v2" or "v3" (see research/benchmark.py).
 # Optional plan.json "max_usd": {"<method>": usd} caps that method's API spend per job.
 # Optional plan.json "seed_offset": n runs repeat r with seed r+n (file stays <method>_r<r>.json;
 # the JSON records the seed), so a later batch can add new seeds to an earlier one.

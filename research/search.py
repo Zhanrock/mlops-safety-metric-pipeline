@@ -196,7 +196,7 @@ def main() -> None:
            "n_tune": int(len(tune)), "n_test": int(len(test)), "iterations": []}
 
     def score(g, t0, text=None):
-        r_t, r_s = G.evaluate(g, b, tune), G.evaluate(g, b, test)
+        r_t, r_s = G.evaluate(g, b, tune), G.evaluate_test(g, b, test)
         rec["iterations"].append({"iteration": len(rec["iterations"]), "gate": G.describe(g),
                                   "config": text or G.config_text(g), "tune": r_t, "test": r_s,
                                   "seconds": round(time.time() - t0, 2)})

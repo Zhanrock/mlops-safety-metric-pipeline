@@ -75,3 +75,16 @@ def test_anatomy_parses_describe():
     import anatomy as A
     for g in (G.DEFAULT, G.GateSpec(max_cat_drop=None, z=-0.5)):
         assert A.from_describe(G.describe(g)) == g
+
+
+def test_v3_scores_test_on_its_own_images():
+    b = bm.load(version="v3")
+    tune, test = G.split(b)
+    assert len(b["names"]) == 144 and b["val_pred"].shape == b["test_val_pred"].shape
+    g = G.GateSpec(max_cat_drop=None, z=-0.5)
+    t, s = G.evaluate(g, b, tune), G.evaluate_test(g, b, test)
+    broken = {**b, "val_pred": 1 - b["val_pred"]}  # pool A ruined: TUNE moves, TEST must not
+    assert G.evaluate(g, broken, tune) != t and G.evaluate_test(g, broken, test) == s
+    v2 = bm.load(version="v2")
+    _, te = G.split(v2)
+    assert G.evaluate_test(g, v2, te) == G.evaluate(g, v2, te)  # v1/v2 scoring unchanged

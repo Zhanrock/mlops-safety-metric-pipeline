@@ -239,3 +239,17 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
     over TEST releases excludes 0) and is at most 0.02 below the mean of tpe_tol@40.
   - H5 (secondary): z only is at most 0.02 below the full space at 40 evals.
 - A failed hypothesis is reported as failed in the paper.
+
+### v3 built and pinned; duplicate releases found (still before any gate was scored on v3)
+- v3 (`research/benchmark_v3.py`, cache `research/cache/benchmark_v3.npz`): 144 releases, 52 unsafe (36%; 5 of 64
+  benign retrains, 47 of 80 mutants), baseline production accuracy 0.934, risk recall 0.892. Inside the pre-registered
+  composition range at the first build, so nothing was adjusted. Split sizes 74 tune / 70 test.
+- **Flaw in v2, inherited by v3: some "independent replicas" are identical releases.** A threshold fault is a
+  fixed formula on the same baseline, and with logistic regression so are class reweighting and clean-only. v2 has 15
+  identical pairs, v3 has 7 (threshold only); 7 / 8 / 5 (v2) and 6 / 6 / 2 (v3) TEST releases on splits 0 / 1 / 2 have
+  their twin in TUNE, so those releases are not held out. v1 has none. The benchmarks stay pinned.
+- **Added to the pre-registered analysis:** every hypothesis is also evaluated on TEST without the releases whose
+  twin is in TUNE. If a verdict changes, the duplicate-free one is the one reported. The v2 results are re-scored the
+  same way.
+- TEST on v3 = `gate.evaluate_test` (200 draws, pool B); v1/v2 scoring is unchanged (tested).
+- Runs: GitHub allows 256 jobs per run, so 2026-12-16-a covers splits 0 and 1 (210 jobs) and 2026-12-16-b split 2 (105).
