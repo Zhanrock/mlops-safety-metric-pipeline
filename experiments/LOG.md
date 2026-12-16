@@ -216,3 +216,26 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Next (free): benchmark v3 on a second dataset, with separate validation draws for TUNE and TEST built
   in, as a confirmation: pre-state "tolerances only > full space > split only" and the hand gate
   (check off, z = -0.5) before building it.
+
+## 2026-12-16-a — pre-registration of benchmark v3 (written and pushed before v3 was built or any gate scored on it)
+- **Why:** every gate-design finding (knob ablation, hand gate) was designed after looking at v2, on v2. v3 is
+  a confirmation set: second dataset, second model family, and no validation image shared by TUNE and TEST.
+- **v3 design:** Fashion-MNIST t10k file (10,000 images, average-pooled to 14x14); risk = {pullover, coat, shirt},
+  the confusable upper-body classes; detector = a small MLP instead of logistic regression. Same five
+  edge-case categories, fault operators, severities, 64 benign + 80 mutants, production mix and unsafe
+  rule as v2. Images are split into train / validation pool A / validation pool B / production, disjoint.
+  TUNE scores: 5 draws from pool A, as before. TEST scores: 200 draws from pool B. Validation budget 150.
+- **What may be adjusted after building:** only training size / model settings, and only on the basis of the
+  baseline's accuracy and the label composition (aim: 25-65% unsafe, at most a quarter of benign retrains
+  unsafe). Any such change is logged. Gate scores are not looked at until the cache is pinned by a commit.
+- **Runs:** default, random, tpe, tpe_split, tpe_tol, tpe_z, tpe_tolz; 40 evals; 15 seeds; TUNE/TEST splits 0, 1, 2.
+  No LLM ($0.053 left does not cover a batch).
+- **Hypotheses** (TEST catch x pass; one-sided Mann-Whitney over seeds at 0.05 per split; "confirmed" = holds on
+  all three splits, "partly" = on two, otherwise "not confirmed"):
+  - H1: tuned beats default: tpe@40 > default.
+  - H2: tolerances only beats the full space at a small budget: tpe_tol@10 > tpe@10.
+  - H3: the budget split is the wrong knob: tpe_tol@40 > tpe_split@40.
+  - H4: the hand gate (DEFAULT with the per-category check off and z = -0.5) beats DEFAULT (95% bootstrap interval
+    over TEST releases excludes 0) and is at most 0.02 below the mean of tpe_tol@40.
+  - H5 (secondary): z only is at most 0.02 below the full space at 40 evals.
+- A failed hypothesis is reported as failed in the paper.
