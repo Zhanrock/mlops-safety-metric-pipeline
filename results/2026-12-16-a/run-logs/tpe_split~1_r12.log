@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/home/runner/work/mlops-safety-metric-pipeline/mlops-safety-metric-pipeline/research/search.py", line 279, in <module>
+    main()
+  File "/home/runner/work/mlops-safety-metric-pipeline/mlops-safety-metric-pipeline/research/search.py", line 192, in main
+    b = bm.load()
+        ^^^^^^^^^
+  File "/home/runner/work/mlops-safety-metric-pipeline/mlops-safety-metric-pipeline/research/benchmark.py", line 181, in load
+    b = build_v3()
+        ^^^^^^^^^^
+  File "/home/runner/work/mlops-safety-metric-pipeline/mlops-safety-metric-pipeline/research/benchmark_v3.py", line 68, in build
+    X, y = load_images()
+           ^^^^^^^^^^^^^
+  File "/home/runner/work/mlops-safety-metric-pipeline/mlops-safety-metric-pipeline/research/benchmark_v3.py", line 35, in load_images
+    d = Path(os.environ["FASHION_DIR"])
+             ~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<frozen os>", line 679, in __getitem__
+KeyError: 'FASHION_DIR'
