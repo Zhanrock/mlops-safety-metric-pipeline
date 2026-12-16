@@ -258,3 +258,23 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - `.gitignore` excluded the new v3 cache, so every job of run a stops at loading the benchmark. No gate was scored.
   `.gitignore` now lets pinned benchmark files through. Plan unchanged: run 2026-12-16-b = splits 0 and 1 (210
   jobs), run 2026-12-16-c = split 2 (105 jobs). Hypotheses and analysis as pre-registered under 2026-12-16-a. $0.
+
+## 2026-12-16 — v2 re-scored without duplicate releases (`results/anatomy/2026-12-16-v2-nodup.json`, `research/confirm.py v2`)
+- 690 picks, all committed fresh-draw scores reproduced. Without the 7 / 8 / 5 TEST releases that have a twin in TUNE,
+  means move by less than 0.04 and the main findings hold on every split: tpe@40 > default (+0.19 to +0.22),
+  tpe_tol@10 > tpe@10 (+0.05 to +0.08), tpe_tol@40 > tpe_split@40 (+0.12 to +0.17), hand gate > default (95% intervals
+  0.14 to 0.31).
+- **One claim weakens:** tpe_tol@10 vs opro_se@10 goes from p = 0.023 to p = 0.062 (0.758 vs 0.719). Report "at least
+  as good", not "beats". opro_se@10 > tpe@10 stays (p = 0.007).
+- Cost $0. Budget $1.447 of $1.50 spent, $0.053 left: no LLM batch fits.
+
+## 2026-12-16 — state at the end of the morning run, and what the next one does
+- Runs b (splits 0, 1) and c (split 2) were still waiting for GitHub runners shared with the PrivGrad batch; run a
+  (void, see above) was failing its jobs. **No v3 gate score has been looked at.** The first workflow attempt on
+  run/2026-12-16-c failed because a push landed during its start commit; a later push re-queues it. If
+  `results/2026-12-16-c/started.txt` is missing and no run is queued or running for that branch, push any real commit to it.
+- When both have a status.md: merge run/2026-12-16-b into run/2026-12-16-c (so the newest branch holds every result;
+  ignore run a), then
+  `python research/confirm.py v3 --runs 2026-12-16-b 2026-12-16-c --out results/anatomy/2026-12-16-v3.json` (about
+  10 minutes on 2 cores) and report H1-H5 as pre-registered, failed ones included.
+- Then the paper: v3 in the benchmark, experiments and threats sections (four TODOs wait on it).
