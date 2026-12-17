@@ -68,6 +68,9 @@ def picks_v3(runs):
     for run in runs:
         for f in sorted(glob.glob(str(ROOT / "results" / run / "*_r*.json"))):
             d = json.load(open(f))
+            if d["benchmark"] == "v4" and d["method"].split("~")[0] == "tpe":  # no default jobs: evaluation 0 is the default
+                it = d["iterations"][0]
+                yield "default", d["split_seed"], 0, d["seed"], it["gate"], it["tune"]["score"], it["test"]["score"]
             for k in KS if d["method"].split("~")[0] != "default" else (0,):
                 its = d["iterations"][: k + 1]
                 it = max(its, key=lambda i: i["tune"]["score"])  # first best, as search.py picks
