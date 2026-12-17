@@ -154,3 +154,41 @@ def test_v4_corruptions_stay_in_range_and_differ():
         assert Z.shape == X.shape and Z.dtype == np.float32 and 0 <= Z.min() and Z.max() <= 1.0001
         assert c == "clean" or np.abs(Z - X).max() > 0.01
     assert (v4.corrupt(X, "occlusion", np.random.default_rng(2)) == 0).all(-1).sum((1, 2)).min() >= 256
+
+
+def _run_stubbed(monkeypatch, tmp_path, method):
+    """search.main with a fake LLM that proposes a new gate each call; returns (prompts, result JSON)."""
+    import json
+    import search as S
+    prompts = []
+
+    class Fake:
+        def _create(self, prompt, system_prompt=None):
+            prompts.append(prompt)
+            return "ok\n" + G.config_text(G.clamp(G.GateSpec(max_recall_drop=0.05 + 0.01 * len(prompts), max_cat_drop=None)))
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "stub")
+    monkeypatch.setattr(S, "engine", lambda t: Fake())
+    monkeypatch.setattr(sys, "argv", ["search.py", "--method", method, "--evals", "10", "--seed", "3", "--out", str(tmp_path / "o.json")])
+    S.main()
+    return prompts, json.load(open(tmp_path / "o.json"))
+
+
+def test_opro_fb_feedback_is_tune_only(monkeypatch, tmp_path):
+    import search as S
+    b = bm.load()
+    tune, test = G.split(b)
+    broken = {**b, "val_pred": b["val_pred"].copy(), "unsafe": b["unsafe"].copy()}
+    broken["val_pred"][test] = 1 - broken["val_pred"][test]
+    broken["unsafe"][test] = ~broken["unsafe"][test].astype(bool)
+    assert S.fault_feedback(G.DEFAULT, b, tune, 5) == S.fault_feedback(G.DEFAULT, broken, tune, 5)
+    prompts, out = _run_stubbed(monkeypatch, tmp_path, "opro_fb")
+    assert len(prompts) == 10 and len(out["iterations"]) == 11 and all("retrain: " in p for p in prompts)
+
+
+def test_opro_warm_spends_half_on_random_search(monkeypatch, tmp_path):
+    import search as S
+    prompts, out = _run_stubbed(monkeypatch, tmp_path, "opro_warm")
+    rng = np.random.default_rng(3)
+    assert len(prompts) == 5 and len(out["iterations"]) == 11
+    assert [i["gate"] for i in out["iterations"][1:6]] == [G.describe(S.random_spec(rng)) for _ in range(5)]

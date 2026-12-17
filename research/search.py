@@ -17,6 +17,8 @@ and the number of tune releases, no TEST information), history is listed worst-t
 the OPRO paper, and a proposal that repeats an evaluated gate is re-asked (up to 3 times) instead
 of spending an evaluation on it. Same evaluation budget as every other method.
 
+opro_fb (2026-12-17, not run yet) is opro_se plus the best gate's block rate per fault type on TUNE, the textual
+gradient a scalar score cannot give. opro_warm is opro_se whose first half of evaluations are random search's.
 tpe_sh (2026-12-17) is tpe with successive halving over validation draws: fewer proposals, and the evaluations
 saved go into more draws for the gates that look best. Same total number of gate-on-a-draw scorings as tpe.
 The JSON's "selected" is then the answer (the highest 5-draw score need not be).
@@ -124,6 +126,21 @@ def opro_se_step(ask, hist, noise: str, retries: int = 3):
     return g, text, retries + 1
 
 
+def fault_feedback(g, b: dict, tune, draws: int) -> str:
+    """opro_fb: what gate g did to the TUNE releases, by how each release was made. TUNE only: a team knows
+    the post-mortem of its past releases, never that of a future one."""
+    blocked = G.decisions(g, b, tune, range(1000, 1000 + draws)).mean(0)
+    unsafe, fault = b["unsafe"][tune].astype(bool), b["faults"][tune]
+    group = np.array(["missing_category" if f.startswith("missing_") else f for f in fault])
+    lines = []
+    for f in sorted(set(group)):
+        part = [f"{w} {int(m.sum())} releases, blocked {blocked[m].mean():.2f}"
+                for w, m in (("unsafe", (group == f) & unsafe), ("safe", (group == f) & ~unsafe)) if m.any()]
+        lines.append(f"  - {f}: " + "; ".join(part))
+    return (f"\nWhere the best gate so far ({G.describe(g)}) goes wrong, by what was changed in the release\n"
+            "(unsafe releases should be blocked, 1.00; safe ones should not, 0.00):\n" + "\n".join(lines) + "\n")
+
+
 def random_spec(rng) -> G.GateSpec:
     return G.clamp(G.GateSpec(
         split={c: float(rng.uniform(0, 100)) for c in G.CATS},
@@ -204,7 +221,7 @@ def history_lines(hist):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "tpe3", "tpe_sh", *KNOBS, "opro", "opro_se", "textgrad"])
+    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "tpe3", "tpe_sh", *KNOBS, "opro", "opro_se", "opro_fb", "opro_warm", "textgrad"])
     ap.add_argument("--evals", type=int, default=10)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=0.7)
@@ -262,7 +279,7 @@ def main() -> None:
             sel, final = halving_select([r["score"] for _, r in hist],
                                         lambda i, n: G.evaluate(hist[i][0], b, tune, n)["score"], rounds)
             rec["selected"], rec["final_scores"] = sel, final
-    elif a.method in ("opro", "opro_se", "textgrad"):
+    elif a.method in ("opro", "opro_se", "opro_fb", "opro_warm", "textgrad"):
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise SystemExit("ANTHROPIC_API_KEY not set")
         eng = engine(a.temperature)
@@ -273,13 +290,18 @@ def main() -> None:
                           + G.config_text(hist[-1][0]))
                 text = eng._create(prompt, system_prompt="You optimize configurations.")
                 g = G.parse(text); hist.append((g, score(g, t0, text)))
-        elif a.method == "opro_se":
+        elif a.method in ("opro_se", "opro_fb", "opro_warm"):
             noise = noise_text(int(b["unsafe"][tune].sum()), int((~b["unsafe"][tune].astype(bool)).sum()),
                                float(b["val_y"].mean()))
             ask = lambda p: eng._create(p, system_prompt="You optimize configurations.")
-            for _ in range(a.evals):
+            if a.method == "opro_warm":  # the first half is exactly what random search with this seed evaluates
+                rng = np.random.default_rng(a.seed)
+                for _ in range(a.evals // 2):
+                    g = random_spec(rng); hist.append((g, score(g, time.time())))
+            for _ in range(a.evals + 1 - len(hist)):
                 t0 = time.time()
-                g, text, asks = opro_se_step(ask, hist, noise)
+                extra = fault_feedback(max(hist, key=lambda h: h[1]["score"])[0], b, tune, G.TUNE_DRAWS) if a.method == "opro_fb" else ""
+                g, text, asks = opro_se_step(ask, hist, noise + extra)
                 hist.append((g, score(g, t0, text)))
                 rec["iterations"][-1]["asks"] = asks
         else:
