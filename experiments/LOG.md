@@ -360,3 +360,28 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Limit: v2 has one pool of 350 images, so 100 tuning draws cover nearly all the images TEST draws from. E1 on v2 is therefore
   optimistic; comparisons between methods at 100 draws (E2-E5) share that advantage equally. v2 was looked at long ago: follow-up,
   not confirmation.
+
+## 2026-12-17-b — pre-registration of benchmark v4 (written before the first build; nothing about v4 has been seen)
+- **Why:** v1-v3 are 8x8 digits and 14x14 clothing with a logistic regression and a small MLP. v4 asks whether the findings
+  hold on colour photographs with the detector a small team would really deploy: a pretrained network with a trained head.
+- **Design** (`research/benchmark_v4.py`): CIFAR-10; risk = cat, deer, dog; 10,000 training images, pools A (TUNE) and B (TEST)
+  of 2,000 each from the official training split; production = the official 10,000-image test split. Corruptions are applied to the
+  32x32 photograph (low light as before, noise sigma 0.10, Gaussian blur sigma 1.0, 16x16 occlusion), which is upsampled to 96x96,
+  passed through a frozen ImageNet ResNet-18 and classified by an MLP head (64 units). Categories, fault operators, severities,
+  64 benign + 80 mutants, production mix and unsafe rule are v2's. The second replica of a threshold fault is applied to a
+  fresh retrain, so no two releases should be identical (checked after the build; the duplicate-free rule stays).
+- **What may be adjusted after building:** training size and head settings only, on baseline accuracy and label composition only (aim
+  25-65% unsafe, at most a quarter of benign retrains unsafe), at most three rebuilds, each logged. If it still misses, v4 is
+  reported as built or left out with the reason; no gate score is looked at until the cache is pinned by a commit.
+- **Runs (free):** random, tpe, tpe_split, tpe_tol, tpe_z at 5 and at 100 tuning draws; 40 evals; 15 seeds; splits 0-2; 150 images.
+- **Hypotheses** (TEST = 200 pool-B draws; one-sided Mann-Whitney at 0.05 per split; confirmed = three splits, partly = two):
+  - R1: the default gate catches at least 0.80 of unsafe and passes at most 0.60 of safe TEST releases.
+  - R2: 5 draws, tpe@40 > default.
+  - R3: the two-parameter gate (check off, z = -0.5; fixed on v2) beats the default (95% bootstrap interval over TEST
+    releases excludes 0), and is at most 0.02 below the mean of tpe_tol@40 at 5 draws.
+  - R4: 100 > 5 draws at 40 evals, for tpe and for tpe_split, each judged separately.
+  - R5: 100 draws, tpe_tol@10 > tpe@10; and, as the control that D2 lacked, tpe_tol@10 > random@10. Expected from v3: the
+    first holds and the second does not.
+  - R6: tpe_z@40 is at most 0.02 below tpe@40, judged at 5 draws (expected to hold) and at 100 (expected to fail).
+  - R7 (needs LLM budget, not yet available): opro_se@10 > tpe@10 at 5 draws, 15 seeds on each split, prompt unchanged.
+- Failed hypotheses are reported as failed. Deadline: if v4 is not pinned and run by 2026-12-31 it is left out.
