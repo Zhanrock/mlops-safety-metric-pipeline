@@ -431,3 +431,6 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - L3 (v3): opro_warm@10 > random@10, and the mean of opro_warm@10 is at most 0.02 below opro_se@10 (half the API cost). Needs L1's runs.
 - v3 has been analysed for the other methods; no LLM method has been run or scored on it. If a batch is not complete by 2026-12-31 it is left out of
   the paper and "not run" stays in the text. $0. Budget $1.447 of $1.50 spent.
+- Scorer check (same evening): `gap.fast_decisions` and the reference `gate.decisions` differ in 14 of 28,800 decisions for the two-parameter gate on v4 (0 for the default
+  gate, 0 for either gate on v3). Cause: its recall statistic equals the 0.03 tolerance exactly and the two compute the standard error with different rounding. Effect: at
+  most 0.001 in its score. confirm.py uses the reference scorer, so its reported numbers (0.607 / 0.609 / 0.628) stand; no verdict changes.
