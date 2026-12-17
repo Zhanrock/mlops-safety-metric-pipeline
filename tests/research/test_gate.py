@@ -192,3 +192,14 @@ def test_opro_warm_spends_half_on_random_search(monkeypatch, tmp_path):
     rng = np.random.default_rng(3)
     assert len(prompts) == 5 and len(out["iterations"]) == 11
     assert [i["gate"] for i in out["iterations"][1:6]] == [G.describe(S.random_spec(rng)) for _ in range(5)]
+
+
+def test_v4_pinned():
+    import confirm as C
+    b = bm.load(version="v4")
+    u, benign = b["unsafe"].astype(bool), b["kinds"] == "benign"
+    assert len(u) == 144 and u.sum() == 55 and u[benign].sum() == 3
+    assert b["val_pred"].shape == b["test_val_pred"].shape == (144, 5, 2000)
+    for sp in range(3):
+        tune, test = G.split(b, sp)
+        assert C.twin_free(b, tune, test).all()  # the duplicates of v2 and v3 are gone

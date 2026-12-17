@@ -385,3 +385,19 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   - R6: tpe_z@40 is at most 0.02 below tpe@40, judged at 5 draws (expected to hold) and at 100 (expected to fail).
   - R7 (needs LLM budget, not yet available): opro_se@10 > tpe@10 at 5 draws, 15 seeds on each split, prompt unchanged.
 - Failed hypotheses are reported as failed. Deadline: if v4 is not pinned and run by 2026-12-31 it is left out.
+
+### v4 built and pinned (2026-12-17; no gate scored on it yet)
+- First build, nothing adjusted (GitHub run 49945619574, about an hour; `results/build-v4/versions.txt`). 144 releases, 55 unsafe
+  (38%; 3 of 64 benign retrains, 52 of 80 mutants): inside the registered range. Baseline production accuracy 0.856, risk recall
+  0.728. No identical releases; split sizes 73 tune / 71 test (28 / 27 unsafe).
+- Seen in the composition, before any gate score: dead input pixels are catastrophic for the pretrained network at every severity (recall
+  down 0.19-0.55, all 14 unsafe), so that operator offers no subtle faults on v4; less training data is mostly harmless
+  (3 of 14 unsafe) because only a head is trained. Left as built: the registration allows changes on composition limits only.
+- Runs: 2026-12-17-b = 5 tuning draws (plus the default), 2026-12-17-c = 100 draws. Analysis code was committed with the plan:
+  `python research/confirm.py v4 --runs 2026-12-17-b --out results/anatomy/2026-12-17-v4.json` (R1, R2, R3, R6 at 5 draws) and
+  `python research/confirm_draws.py --version v4 --new results/2026-12-17-c --old results/2026-12-17-b --out
+  results/anatomy/2026-12-17-v4-draws.json` (R4, R5, R6 at 100 draws). H2 and H3 printed by confirm.py are not v4 hypotheses.
+
+## 2026-12-17 — averaging the best gates of a run: no gain (exploratory, v2 and v3, free)
+- One gate whose parameters are the mean of the 3, 5 or 10 best tune gates of a 40-eval run (category check by majority), against the
+  single best. TPE -0.022 to +0.021, random -0.086 to -0.010 over 36 comparisons, no p below 0.28. Dropped; script not kept. $0.

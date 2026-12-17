@@ -6,6 +6,8 @@ Run by hand; no LLM, no search. Reads committed results only.
     python research/confirm.py v3 --runs 2026-12-16-b 2026-12-16-c --out results/anatomy/2026-12-16-v3.json
     python research/confirm.py v2 --out results/anatomy/2026-12-16-v2-nodup.json
 
+v4 (LOG 2026-12-17-b) is scored like v3: R1 is the "default" catch and pass, R2 is H1, R3 is H4, R6 at five draws is H5.
+
 Each picked gate (best TUNE score among DEFAULT + first k proposals) is re-decided on TEST with 200
 draws (v2: 200 fresh draws from the shared pool; v3: the pool-B draws the run itself used) and scored
 twice: on all TEST releases, and without the releases that have an identical twin in TUNE.
@@ -82,12 +84,12 @@ def picks_v2(_):
 def main() -> None:
     from scipy.stats import mannwhitneyu
     ap = argparse.ArgumentParser()
-    ap.add_argument("version", choices=["v2", "v3"])
+    ap.add_argument("version", choices=["v2", "v3", "v4"])
     ap.add_argument("--runs", nargs="*", default=[])
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     b = bm.load(version=a.version)
-    rows = list((picks_v3 if a.version == "v3" else picks_v2)(a.runs))
+    rows = list((picks_v2 if a.version == "v2" else picks_v3)(a.runs))
     hand = [G.describe(g) for g in A.HAND]
     todo = sorted({(r[4], r[1]) for r in rows} | {(h, s) for h in hand for s in range(3)})
     with Pool() as pool:

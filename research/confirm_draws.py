@@ -37,11 +37,11 @@ def main() -> None:
     ap.add_argument("--new", nargs="+", required=True)
     ap.add_argument("--old", nargs="+", required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--version", choices=["v2", "v3"], default="v3")
+    ap.add_argument("--version", choices=["v2", "v3", "v4"], default="v3")
     a = ap.parse_args()
     b = bm.load(version=a.version)
     view, u = G.test_view(b) if "test_val_pred" in b else b, b["unsafe"].astype(bool)
-    recorded = G.TEST_DRAWS if a.version == "v3" else range(1000, 1005)  # the draws behind a committed TEST score
+    recorded = G.TEST_DRAWS if a.version != "v2" else range(1000, 1005)  # the draws behind a committed TEST score
     ctx = {}
     for sp in range(3):
         tune, test = G.split(b, sp)
@@ -59,7 +59,7 @@ def main() -> None:
                 if it["gate"] not in cache:
                     g = A.from_describe(it["gate"])
                     fresh = gap.fast_decisions(g, view, G.TEST_DRAWS).mean(0)
-                    cache[it["gate"]] = fresh, fresh if a.version == "v3" else gap.fast_decisions(g, view, recorded).mean(0)
+                    cache[it["gate"]] = fresh, fresh if a.version != "v2" else gap.fast_decisions(g, view, recorded).mean(0)
                 test, keep = ctx[sp]
                 r = cache[it["gate"]][0][test]
                 full, nd = C.score(r, u[test]), C.score(r[keep], u[test][keep])
