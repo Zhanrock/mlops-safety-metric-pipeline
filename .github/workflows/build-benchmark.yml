@@ -1,0 +1,46 @@
+# Builds benchmark v4 (research/benchmark_v4.py) once and commits its cache file to the pushed branch.
+# Runs only when a build/** branch is pushed and the cache is not there yet; scores no gate.
+# Separate from gate-experiments.yml because only this step needs torch, the data and the pretrained weights.
+name: Build benchmark
+
+on:
+  push:
+    branches: ["build/**"]
+
+concurrency:
+  group: build-benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: write
+    env:
+      CIFAR_DIR: ${{ github.workspace }}/../cifar
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - id: have
+        run: test -f research/cache/benchmark_v4.npz && echo "done=1" >> "$GITHUB_OUTPUT" || true
+      - uses: actions/setup-python@v5
+        if: steps.have.outputs.done != '1'
+        with: { python-version: "3.11" }
+      - name: Build
+        if: steps.have.outputs.done != '1'
+        run: |
+          set -o pipefail
+          pip install -q numpy scipy scikit-learn pytest
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p results/build-v4
+          python research/benchmark.py v4 2>&1 | grep -v '%|' | tee results/build-v4/build.log
+      - name: Commit
+        if: steps.have.outputs.done != '1'
+        run: |
+          pip freeze | grep -i -E '^(numpy|scipy|scikit-learn|torch|torchvision)' > results/build-v4/versions.txt
+          git config user.name "Zhanrock"
+          git config user.email "192292098+Zhanrock@users.noreply.github.com"
+          git add results/build-v4 research/cache/benchmark_v4.npz
+          git commit -q -m "Build benchmark v4"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

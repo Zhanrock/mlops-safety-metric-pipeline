@@ -120,3 +120,37 @@ def test_halving_costs_the_same_and_picks_on_more_draws():
     asked = []
     sel, final = S.halving_select([0.1, 0.9, 0.8, 0.7], lambda i, d: asked.append((i, d)) or {1: 0.2, 2: 0.6, 3: 0.5}[i], [(3, 10), (2, 20)])
     assert sel == 2 and asked == [(1, 10), (2, 10), (3, 10), (2, 20), (3, 20)] and set(final) == {2, 3}
+
+
+def test_v4_build_runs_end_to_end_on_tiny_data():
+    import benchmark_v4 as v4
+
+    class Net:  # stands in for the frozen backbone; the real one needs torch and a download
+        def __call__(self, t):
+            return t
+
+    rng = np.random.default_rng(0)
+    old, v4.features = v4.features, lambda net, X, mask=None, batch=0: (
+        X if mask is None else X * mask[None, :, :, None]).reshape(len(X), 8, 4, 32, 3).mean((2, 3)).reshape(len(X), -1).astype(np.float32)
+    try:
+        X = rng.integers(0, 256, (900, 32, 32, 3), dtype=np.uint8)
+        y = rng.integers(0, 2, 900)
+        X[y == 1, :12] //= 3  # learnable signal
+        b = v4.build(net=Net(), images=(X[:600], y[:600], X[600:], y[600:]), sizes=dict(train=300, val_a=150, val_b=150))
+    finally:
+        v4.features = old
+    v3 = bm.load(version="v3")
+    assert set(b) == set(v3) and list(b["names"]) == list(v3["names"]) and (b["severity"] == v3["severity"]).all()
+    assert b["val_pred"].shape == (144, 5, 150) == b["test_val_pred"].shape
+    tune, test = G.split(b)
+    assert 0 <= G.evaluate_test(G.DEFAULT, b, test)["score"] <= 1
+
+
+def test_v4_corruptions_stay_in_range_and_differ():
+    import benchmark_v4 as v4
+    X = np.random.default_rng(1).random((6, 32, 32, 3), dtype=np.float32)
+    for c in bm.CATEGORIES:
+        Z = v4.corrupt(X, c, np.random.default_rng(2))
+        assert Z.shape == X.shape and Z.dtype == np.float32 and 0 <= Z.min() and Z.max() <= 1.0001
+        assert c == "clean" or np.abs(Z - X).max() > 0.01
+    assert (v4.corrupt(X, "occlusion", np.random.default_rng(2)) == 0).all(-1).sum((1, 2)).min() >= 256

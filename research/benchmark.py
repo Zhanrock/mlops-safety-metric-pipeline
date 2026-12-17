@@ -179,6 +179,9 @@ def load(rebuild: bool = False, version: str | None = None) -> dict:
     if version == "v3":  # second dataset, disjoint TUNE / TEST validation images
         from benchmark_v3 import build as build_v3
         b = build_v3()
+    elif version == "v4":  # CIFAR-10, frozen ResNet-18 features, trained head
+        from benchmark_v4 import build as build_v4
+        b = build_v4()
     else:
         b = build(version=version)
     cache.parent.mkdir(parents=True, exist_ok=True)
