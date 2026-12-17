@@ -411,3 +411,11 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 ## 2026-12-17-c — v4 at 100 tuning draws (free; hypotheses R4, R5, R6 registered under 2026-12-17-b)
 - Same cells as 2026-12-17-b with `tune_draws` 100. Launched before any score of b was looked at.
 - Next run: when both have a status.md, merge run/2026-12-17-b into this branch and run the two commands listed under "v4 built and pinned".
+
+## 2026-12-17-b and -c — results: v4 confirms the diagnosis strongly, the finer claims partly (`results/2026-12-17-c/analysis.md`)
+- R1 and R2 confirmed: on CIFAR-10 with a pretrained backbone the default gate catches 95-96% but passes only 28-29% of safe releases; tpe@40
+  scores +0.34 to +0.36 over it. R3: the two-parameter gate beats the default on every split (0.61-0.63 vs 0.26-0.28) but is more than 0.02
+  below tpe_tol@40 on two, so R3 as registered is not confirmed. R4: tpe_split confirmed, tpe partly. R5: not confirmed against
+  TPE (p = 0.079 / 0.062 / 0.17), confirmed against random; both the opposite of what was expected from v3. R6: partly at 5 draws, not confirmed at 100.
+- For the paper: v4 belongs in it. "Scores above every search" must stay tied to v3. Reported with its failures (R3, R5).
+- Next: draft the v4 text and table as proposed changes; LLM methods on v3 and v4 as soon as there is budget. $0. Budget $1.447 of $1.50.
