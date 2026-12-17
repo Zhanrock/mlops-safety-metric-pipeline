@@ -330,3 +330,33 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   results/2026-12-16-b results/2026-12-16-c --out results/anatomy/2026-12-16-v3-draws.json`, compare with the local file, write
   `results/2026-12-16-d/analysis.md` and drop the matching TODO in the paper. If the job failed and nothing is queued, push any
   real commit. Then (free): the same 100-draw comparison on v2, where all the knob findings were made.
+
+## 2026-12-16-d — results: CI reproduces the local numbers; D2 holds but is narrower than it looked (`results/2026-12-16-d/analysis.md`)
+- D1 confirmed for tpe and tpe_split, not for random. D2 confirmed. D3 partly. H2 stays failed (stated for five draws).
+- Unplanned checks, 100 draws: tolerances only at 10 evals is **not** ahead of full-space random search (p = 0.16 / 0.32 / 0.14) nor of
+  split only; what it beats is full-space TPE, which at 10 evals also loses to random (p <= 0.023). So D2 is not evidence that
+  the tolerances are the right subspace. Do not write it up as a reversal of H2.
+- Three other v3 statements hold at five draws only: z alone matches the full space (with 100 draws it is 0.02-0.05 below), the split
+  is the poor knob, and the hand gate beats every search (with 100 draws tpe@40 and tpe_tol@40 pass it on split 1).
+- $0. Budget $1.447 of $1.50 spent.
+
+## 2026-12-17 — same evaluation cost, more draws for the promising gates: no gain (exploratory, v2 and v3, free)
+- `tpe_sh` (successive halving: 24 gates on 5 draws, best 8 on 10, best 4 on 20 = 200 gate-on-a-draw scorings, the cost of
+  tpe@40) and fixed 20 x 10 and 10 x 20 grids, for random and TPE, 3 splits x 15 seeds (`research/explore_halving.py`,
+  `results/anatomy/2026-12-17-halving.json`). The 40 x 5 control reproduces the committed means.
+- Halving vs 40 x 5: TPE +0.004 / +0.004 / -0.002 on v2 and +0.031 / +0.019 / +0.005 on v3; random +0.023 / +0.012 / +0.003 and +0.002 /
+  -0.002 / -0.007. No p below 0.08 in 12 tests. Fewer gates on more draws is never better (down to -0.048).
+- So the gain of 100 draws comes from 20 times more scoring, not from spending the same scoring better. Not pre-registered for
+  v4 and not proposed for the paper as a method. $0.
+
+## 2026-12-17-a — the 100-draw comparison on v2 (free; written before the run)
+- As 2026-12-16-d, on v2: random, tpe, tpe_split, tpe_tol, tpe_z; splits 0-2; seeds 0-14; 40 evals; `tune_draws` 100; 225 jobs.
+  Control at 5 draws: 2026-12-15-a and -b. TEST = 200 fresh draws (5000-5199), duplicate-free verdict, same rule
+  (confirmed = three splits, partly = two). `python research/confirm_draws.py --version v2 --new results/2026-12-17-a --old
+  results/2026-12-15-a results/2026-12-15-b --out results/anatomy/2026-12-17-v2-draws.json`
+- E1: 100 > 5 draws at 40 evals, separately for tpe, tpe_split, random. E2: at 100 draws tpe_tol@10 > tpe@10.
+  E3: at 100 draws tpe_tol@40 > tpe_split@40. E4: at 100 draws tpe_tol@10 > random@10 (the control D2 lacked).
+  E5: at 100 draws tpe_z@40 is at most 0.02 below tpe@40.
+- Limit: v2 has one pool of 350 images, so 100 tuning draws cover nearly all the images TEST draws from. E1 on v2 is therefore
+  optimistic; comparisons between methods at 100 draws (E2-E5) share that advantage equally. v2 was looked at long ago: follow-up,
+  not confirmation.

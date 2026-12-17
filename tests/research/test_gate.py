@@ -107,3 +107,16 @@ def test_fast_decisions_match_gate():
     import search as S
     for g in [G.DEFAULT, G.GateSpec(max_cat_drop=None, z=-0.5)] + [S.random_spec(rng) for _ in range(6)]:
         assert (gap.fast_decisions(g, b, range(1000, 1006)) == G.decisions(g, b, range(len(b["names"])), range(1000, 1006))).all()
+
+
+def test_halving_costs_the_same_and_picks_on_more_draws():
+    import search as S
+    for e in (20, 40):
+        n, rounds = S.halving_plan(e)
+        spent, have = n * G.SEEDS, G.SEEDS
+        for keep, draws in rounds:
+            spent, have = spent + keep * (draws - have), draws
+        assert spent == e * G.SEEDS
+    asked = []
+    sel, final = S.halving_select([0.1, 0.9, 0.8, 0.7], lambda i, d: asked.append((i, d)) or {1: 0.2, 2: 0.6, 3: 0.5}[i], [(3, 10), (2, 20)])
+    assert sel == 2 and asked == [(1, 10), (2, 10), (3, 10), (2, 20), (3, 20)] and set(final) == {2, 3}

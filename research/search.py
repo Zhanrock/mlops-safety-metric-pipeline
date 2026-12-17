@@ -16,6 +16,10 @@ states how noisy the gate's estimates and the objective itself are (from the gat
 and the number of tune releases, no TEST information), history is listed worst-to-best as in
 the OPRO paper, and a proposal that repeats an evaluated gate is re-asked (up to 3 times) instead
 of spending an evaluation on it. Same evaluation budget as every other method.
+
+tpe_sh (2026-12-17) is tpe with successive halving over validation draws: fewer proposals, and the evaluations
+saved go into more draws for the gates that look best. Same total number of gate-on-a-draw scorings as tpe.
+The JSON's "selected" is then the answer (the highest 5-draw score need not be).
 """
 
 from __future__ import annotations
@@ -143,6 +147,25 @@ def tpe_gate(tr, knobs) -> G.GateSpec:
     return G.clamp(g)
 
 
+def halving_plan(evals: int):
+    """tpe_sh: (proposals, [(survivors, draws each ends with), ...]) costing exactly `evals` ordinary evaluations
+    of SEEDS draws: 60% of them propose, 20% double the draws of the best third, 20% double again the best sixth."""
+    if evals % 20:
+        raise ValueError("tpe_sh needs a multiple of 20 evaluations")
+    n = evals * 3 // 5
+    return n, [(n // 3, 2 * G.SEEDS), (n // 6, 4 * G.SEEDS)]
+
+
+def halving_select(scores: list, rescore, rounds):
+    """Index of the gate that survives: scores[i] is gate i's score on SEEDS draws, rescore(i, draws) its score on
+    more draws of the same sequence. Ties keep the earlier gate, as the plain searches do."""
+    alive, cur = list(range(len(scores))), dict(enumerate(scores))
+    for keep, draws in rounds:
+        alive = sorted(alive, key=lambda i: (-cur[i], i))[:keep]
+        cur.update({i: rescore(i, draws) for i in alive})
+    return min(alive, key=lambda i: (-cur[i], i)), {i: cur[i] for i in alive}
+
+
 def engine(temperature: float):
     import anthropic
     from textgrad.engine.anthropic import ChatAnthropic
@@ -181,7 +204,7 @@ def history_lines(hist):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "tpe3", *KNOBS, "opro", "opro_se", "textgrad"])
+    ap.add_argument("--method", required=True, choices=["default", "random", "tpe", "tpe3", "tpe_sh", *KNOBS, "opro", "opro_se", "textgrad"])
     ap.add_argument("--evals", type=int, default=10)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=0.7)
@@ -210,7 +233,7 @@ def main() -> None:
         rng = np.random.default_rng(a.seed)
         for _ in range(a.evals):
             g = random_spec(rng); hist.append((g, score(g, time.time())))
-    elif a.method in ("tpe", "tpe3", *KNOBS):
+    elif a.method in ("tpe", "tpe3", "tpe_sh", *KNOBS):
         # tpe: Optuna defaults (n_startup_trials=10, so a 10-eval run is almost all random draws);
         # tpe3: model-guided after 3 trials -- a stronger baseline at small budgets.
         import optuna
@@ -227,13 +250,18 @@ def main() -> None:
             start["z"] = 0.0
         st.enqueue_trial(start)
         st.optimize(lambda tr: 0.0, n_trials=0)
-        for i in range(a.evals + 1):
+        n_prop, rounds = halving_plan(a.evals) if a.method == "tpe_sh" else (a.evals, [])
+        for i in range(n_prop + 1):
             tr = st.ask()
             g = tpe_gate(tr, knobs)
             r = hist[0][1] if i == 0 else score(g, time.time())  # trial 0 = DEFAULT, already scored
             st.tell(tr, r["score"])
             if i:
                 hist.append((g, r))
+        if rounds:  # successive halving over validation draws: spend the rest on the promising gates
+            sel, final = halving_select([r["score"] for _, r in hist],
+                                        lambda i, n: G.evaluate(hist[i][0], b, tune, n)["score"], rounds)
+            rec["selected"], rec["final_scores"] = sel, final
     elif a.method in ("opro", "opro_se", "textgrad"):
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise SystemExit("ANTHROPIC_API_KEY not set")
@@ -269,7 +297,7 @@ def main() -> None:
                 opt.zero_grad(); loss.backward(); opt.step()
                 g = G.parse(var.value); hist.append((g, score(g, t0, var.value)))
         rec["api_usage"] = dict(USAGE)
-    best = max(range(len(rec["iterations"])), key=lambda i: rec["iterations"][i]["tune"]["score"])
+    best = rec.get("selected", max(range(len(rec["iterations"])), key=lambda i: rec["iterations"][i]["tune"]["score"]))
     rec["best"] = {"iteration": best, **rec["iterations"][best]}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(rec, indent=2))
