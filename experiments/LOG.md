@@ -401,3 +401,13 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 ## 2026-12-17 — averaging the best gates of a run: no gain (exploratory, v2 and v3, free)
 - One gate whose parameters are the mean of the 3, 5 or 10 best tune gates of a 40-eval run (category check by majority), against the
   single best. TPE -0.022 to +0.021, random -0.086 to -0.010 over 36 comparisons, no p below 0.28. Dropped; script not kept. $0.
+
+## 2026-12-17-a — results: on v2 the split stays the wrong knob with 100 draws (`results/2026-12-17-a/analysis.md`)
+- E1 confirmed for tpe_split only (random partly, tpe not); E2 and E3 confirmed; E4 partly (p = 0.062 / 0.002 / 0.001); E5 confirmed.
+- With D1-D3: at ten evals tolerances-only beats full-space TPE on both benchmarks once scores are less noisy, but its lead over random
+  search is clear on v2 only, and at 40 evals it has no lead on either. Split-only is clearly worse on v2, level on v3. The ranking
+  of search spaces depends on the benchmark as well as on the noise. $0. Budget $1.447 of $1.50 spent.
+
+## 2026-12-17-c — v4 at 100 tuning draws (free; hypotheses R4, R5, R6 registered under 2026-12-17-b)
+- Same cells as 2026-12-17-b with `tune_draws` 100. Launched before any score of b was looked at.
+- Next run: when both have a status.md, merge run/2026-12-17-b into this branch and run the two commands listed under "v4 built and pinned".
