@@ -419,3 +419,15 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   TPE (p = 0.079 / 0.062 / 0.17), confirmed against random; both the opposite of what was expected from v3. R6: partly at 5 draws, not confirmed at 100.
 - For the paper: v4 belongs in it. "Scores above every search" must stay tied to v3. Reported with its failures (R3, R5).
 - Next: draft the v4 text and table as proposed changes; LLM methods on v3 and v4 as soon as there is budget. $0. Budget $1.447 of $1.50.
+
+## 2026-12-17 (evening) — registration of the LLM batches that wait for budget (written before any LLM run on v3 or v4)
+- Nothing runs until Krittaphas raises `total_usd`. Order: R7 on v4 (registered under 2026-12-17-b), then L1, L2, L3 as far as the budget goes.
+- Common to all: 10 evaluations, 5 tuning draws, 150 images, splits 0-2, seeds 0-14, prompts and code as committed on this branch
+  (`opro_se`, `opro_fb`, `opro_warm` in research/search.py), no prompt change after seeing a v3 or v4 result. TEST = 200 pool-B draws, duplicate-free
+  verdict on v3. One-sided Mann-Whitney at 0.05 per split, uncorrected; confirmed = three splits, partly = two. All 45 jobs of a batch are
+  launched together and all seeds are reported; a failed job is rerun with the same seed.
+- L1 (v3): opro_se@10 > tpe@10. Secondary: opro_se@10 > random@10. Controls: runs 2026-12-16-b and -c.
+- L2 (v3): opro_fb@10 > opro_se@10 (does fault-type feedback help?). Needs L1's runs.
+- L3 (v3): opro_warm@10 > random@10, and the mean of opro_warm@10 is at most 0.02 below opro_se@10 (half the API cost). Needs L1's runs.
+- v3 has been analysed for the other methods; no LLM method has been run or scored on it. If a batch is not complete by 2026-12-31 it is left out of
+  the paper and "not run" stays in the text. $0. Budget $1.447 of $1.50 spent.
