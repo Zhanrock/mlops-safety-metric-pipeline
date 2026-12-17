@@ -40,7 +40,7 @@ R7 (opro_se) not run: no LLM budget.
 - **The simple remedy transfers a second time**, unchanged since v2: 0.26-0.28 to 0.61-0.63 with no search. But it is **not** above every search
   here: tpe_tol@40 is ahead on all splits and tpe@40 on two. "Scores above every search" is a v3 sentence, not a general one.
 - **Dropping the per-category check does most of the work** (0.58-0.59 at z = 0), as on v2 and v3.
-- **Split only is the wrong knob on v4** (0.17-0.26 below tolerances only, at 5 and at 100 draws), as on v2; v3 is the exception. Split only cannot
+- **Split only is the wrong knob on v4** (0.17-0.28 below tolerances only, at 5 and at 100 draws), as on v2; v3 is the exception. Split only cannot
   switch the per-category check off.
 - **Which comparison shows the small-budget advantage of tolerances only differs by benchmark** (v3: over TPE, not random; v4: over random, not
   TPE at p < 0.05). Pooled wording is not supported; its mean is ahead of both in all nine v2-v4 splits at 100 draws.
