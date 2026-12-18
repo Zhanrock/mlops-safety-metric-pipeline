@@ -466,3 +466,23 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   that gate in catch x pass, release-bootstrap interval; and the same at matched catch (rule ii). Expectation: INF gates land near the
   two-parameter gate (catch about 0.75-0.85 on v4); NI gates block almost everything.
 - Every outcome goes into the paper's notes as found; failures are reported as failures. $0. Budget $1.447 of $1.50 spent.
+
+## 2026-12-18 — M3 and M1a results (`results/anatomy/2026-12-18-stat-gates.json`, `results/anatomy/2026-12-18-matched.json`)
+- Commands: `python research/stat_gates.py --out results/anatomy/2026-12-18-stat-gates.json` (about 1 min), then
+  `python research/matched.py --out results/anatomy/2026-12-18-matched.json`. z = 0 of the sweep reproduces the default gate exactly; the cxp picks
+  reproduce the committed TEST scores (v4 tpe@40, 5 draws: 0.747 / 0.817 on split 0, as review 1 reports).
+- **M3, statistical gates are worse than the default trade-off, not better.** Inferiority gates pass nearly every safe release but catch little
+  (INF-Holm catch 0.42-0.49 on v2, 0.13-0.23 on v3, 0.40-0.45 on v4; BOOT-INF a little higher; INF-raw 0.28-0.64). Non-inferiority gates block nearly
+  everything (pass 0.14-0.22 on v2, 0.11-0.17 on v3, 0.02-0.04 on v4). The best fixed baseline is TWO-CHECK (accuracy and risk recall only, z = 0):
+  catch / pass 0.87-0.90 / 0.77-0.82 on v2, 0.71-0.77 / 0.77 on v3, 0.82-0.84 / 0.70 on v4; 2-of-7 is close behind.
+- **S1, tpe@40 (cxp picks) minus TWO-CHECK in catch x pass, release-bootstrap 95%:** v4 5 draws +0.035 [-0.005, 0.069], +0.050 [0.028, 0.072],
+  +0.057 [0.037, 0.076] (partly); v4 100 draws +0.042 [-0.001, 0.079], +0.064, +0.075 (partly). v3 5 draws **-0.056 [-0.089, -0.021], -0.034
+  [-0.061, -0.012], -0.065 [-0.120, -0.024]: TWO-CHECK beats tuned TPE on all three splits**; v3 100 draws +0.001, -0.003, -0.030 (level).
+- **M1a, matched catch (tpe@40):** at the default's TUNE catch - 0.02 ("dflt"), TEST pass rises over the default by +0.04 to +0.12 on v4 and
+  v3 (all intervals above 0) with TEST catch 0.01-0.10 below the default; at catch >= 0.90 on v4, +0.11 to +0.24 with catch 0.89-0.95. The cxp picks
+  gain +0.48 to +0.59 in pass on v4 by giving up 0.13-0.25 of catch. On v3 the absolute floors 0.90 / 0.95 sit above the default's own catch
+  (0.83-0.87), so those picks pass less than the default: not a matched comparison. Most of the headline gain is a move along the trade-off.
+- **Exploratory (not registered, computed after seeing the above):** against the default gate's own z curve, interpolated at the same TEST catch,
+  tpe@40 gains -0.06 to +0.03 in pass on v3 (nothing) and +0.03 to +0.11 on v4 (all nine split x rule cells positive). On v3 everything
+  tuning buys is available by choosing one number, z.
+- M1b (constrained search) launched as 2026-12-18-a (v4) and 2026-12-18-b (v3). $0. Budget $1.447 of $1.50 spent.

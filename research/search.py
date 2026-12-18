@@ -141,6 +141,17 @@ def fault_feedback(g, b: dict, tune, draws: int) -> str:
             "(unsafe releases should be blocked, 1.00; safe ones should not, 0.00):\n" + "\n".join(lines) + "\n")
 
 
+MIN_CATCH = os.environ.get("GATE_MIN_CATCH")  # set: maximise TUNE pass subject to TUNE catch >= MIN_CATCH (LOG 2026-12-18)
+
+
+def objective(r: dict) -> float:
+    """What a search maximises. Default: catch x pass. With GATE_MIN_CATCH = c: pass if catch >= c, else catch - 1,
+    so every feasible gate beats every infeasible one and infeasible gates are ranked by how close they come."""
+    if MIN_CATCH is None:
+        return r["score"]
+    return r["pass"] if r["catch"] >= float(MIN_CATCH) - 1e-12 else r["catch"] - 1.0
+
+
 def random_spec(rng) -> G.GateSpec:
     return G.clamp(G.GateSpec(
         split={c: float(rng.uniform(0, 100)) for c in G.CATS},
@@ -234,10 +245,13 @@ def main() -> None:
     rec = {"method": a.label or a.method, "benchmark": os.environ.get("GATE_BENCHMARK", "v1"), "seed": a.seed, "evals": a.evals, "budget_images": G.BUDGET,
            "tune_draws": G.TUNE_DRAWS,
            "split_seed": int(os.environ.get("GATE_SPLIT_SEED", "0")),
+           "objective": "catch x pass" if MIN_CATCH is None else f"pass s.t. catch >= {MIN_CATCH}",
            "n_tune": int(len(tune)), "n_test": int(len(test)), "iterations": []}
 
     def score(g, t0, text=None):
         r_t, r_s = G.evaluate(g, b, tune, G.TUNE_DRAWS), G.evaluate_test(g, b, test)
+        if MIN_CATCH is not None:
+            r_t["obj"] = objective(r_t)
         rec["iterations"].append({"iteration": len(rec["iterations"]), "gate": G.describe(g),
                                   "config": text or G.config_text(g), "tune": r_t, "test": r_s,
                                   "seconds": round(time.time() - t0, 2)})
@@ -272,7 +286,7 @@ def main() -> None:
             tr = st.ask()
             g = tpe_gate(tr, knobs)
             r = hist[0][1] if i == 0 else score(g, time.time())  # trial 0 = DEFAULT, already scored
-            st.tell(tr, r["score"])
+            st.tell(tr, objective(r))
             if i:
                 hist.append((g, r))
         if rounds:  # successive halving over validation draws: spend the rest on the promising gates
@@ -319,7 +333,7 @@ def main() -> None:
                 opt.zero_grad(); loss.backward(); opt.step()
                 g = G.parse(var.value); hist.append((g, score(g, t0, var.value)))
         rec["api_usage"] = dict(USAGE)
-    best = rec.get("selected", max(range(len(rec["iterations"])), key=lambda i: rec["iterations"][i]["tune"]["score"]))
+    best = rec.get("selected", max(range(len(rec["iterations"])), key=lambda i: objective(rec["iterations"][i]["tune"])))
     rec["best"] = {"iteration": best, **rec["iterations"][best]}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(rec, indent=2))

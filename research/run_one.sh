@@ -17,6 +17,8 @@ export GATE_BENCHMARK=$BENCH GATE_TUNE_DRAWS=$DRAWS
 if [ -n "${CAP:-}" ]; then export PRIVGRAD_MAX_USD=$CAP; fi
 M0=${M%~*}
 if [ "$M0" != "$M" ]; then export GATE_SPLIT_SEED=${M##*~}; fi
+# A suffix +c<NN> on the method (e.g. tpe+c95~1) maximises TUNE pass subject to TUNE catch >= 0.NN (GATE_MIN_CATCH).
+case "$M0" in *+c*) export GATE_MIN_CATCH="0.${M0##*+c}"; M0=${M0%+c*} ;; esac
 BASE=${M0%@*}
 if [ "$BASE" != "$M0" ]; then export GATE_BUDGET=${M0#*@}; fi
 python research/search.py --method "$BASE" --label "$M" --evals "$EVALS" --seed "$((R + OFF))" --temperature "$TEMP" --out "$O/${M}_r${R}.json"

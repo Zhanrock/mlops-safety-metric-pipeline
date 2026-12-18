@@ -203,3 +203,28 @@ def test_v4_pinned():
     for sp in range(3):
         tune, test = G.split(b, sp)
         assert C.twin_free(b, tune, test).all()  # the duplicates of v2 and v3 are gone
+
+
+def test_stat_gates_z_sweep_matches_gate_and_holm_is_stepdown():
+    import stat_gates as SG
+    b = bm.load(version="v2")
+    dec = SG.decisions_all(b, range(1000, 1004))
+    for z in (-1.0, 0.0, 1.0):
+        assert (dec[f"z={z:g}"] == G.decisions(G.GateSpec(z=z), b, range(len(b["names"])), range(1000, 1004))).all()
+    p = np.array([[0.001, 0.04, 0.02], [0.03, 0.5, 0.001]])
+    assert SG.holm_rejects(p).tolist() == [[True, True, True], [False, False, True]]
+    # correction makes the inferiority gate block less and the non-inferiority gate block more
+    assert (dec["INF-Holm"] <= dec["INF-raw"]).all() and (dec["NI-raw"] <= dec["NI-Holm"]).all()
+
+
+def test_min_catch_objective(monkeypatch):
+    import importlib
+    import search as S
+    monkeypatch.setenv("GATE_MIN_CATCH", "0.90")
+    S = importlib.reload(S)
+    assert S.objective({"catch": 0.95, "pass": 0.4, "score": 0.38}) == 0.4
+    assert S.objective({"catch": 0.85, "pass": 0.9, "score": 0.765}) < 0
+    assert S.objective({"catch": 0.89, "pass": 0.1, "score": 0.0}) > S.objective({"catch": 0.5, "pass": 0.9, "score": 0.45})
+    monkeypatch.delenv("GATE_MIN_CATCH")
+    S = importlib.reload(S)
+    assert S.objective({"catch": 0.85, "pass": 0.9, "score": 0.765}) == 0.765
