@@ -478,8 +478,9 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - **S1, tpe@40 (cxp picks) minus TWO-CHECK in catch x pass, release-bootstrap 95%:** v4 5 draws +0.035 [-0.005, 0.069], +0.050 [0.028, 0.072],
   +0.057 [0.037, 0.076] (partly); v4 100 draws +0.042 [-0.001, 0.079], +0.064, +0.075 (partly). v3 5 draws **-0.056 [-0.089, -0.021], -0.034
   [-0.061, -0.012], -0.065 [-0.120, -0.024]: TWO-CHECK beats tuned TPE on all three splits**; v3 100 draws +0.001, -0.003, -0.030 (level).
-- **M1a, matched catch (tpe@40):** at the default's TUNE catch - 0.02 ("dflt"), TEST pass rises over the default by +0.04 to +0.12 on v4 and
-  v3 (all intervals above 0) with TEST catch 0.01-0.10 below the default; at catch >= 0.90 on v4, +0.11 to +0.24 with catch 0.89-0.95. The cxp picks
+- **M1a, matched catch (tpe@40):** at the default's TUNE catch - 0.02 ("dflt"), TEST pass rises over the default by +0.05 to +0.10 on v4
+  (5 and 100 draws; TEST catch within 0.015 of the default; all intervals above 0). On v3 the rise is +0.05 to +0.12 (100 draws) and +0.14 to +0.18
+  (5 draws), but TEST catch falls 0.04-0.10 below the default, so v3 is not truly matched. At catch >= 0.90 on v4, +0.11 to +0.24 with catch 0.89-0.95. The cxp picks
   gain +0.48 to +0.59 in pass on v4 by giving up 0.13-0.25 of catch. On v3 the absolute floors 0.90 / 0.95 sit above the default's own catch
   (0.83-0.87), so those picks pass less than the default: not a matched comparison. Most of the headline gain is a move along the trade-off.
 - **Exploratory (not registered, computed after seeing the above):** against the default gate's own z curve, interpolated at the same TEST catch,
