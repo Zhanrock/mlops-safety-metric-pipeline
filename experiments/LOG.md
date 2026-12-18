@@ -487,3 +487,12 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   tpe@40 gains -0.06 to +0.03 in pass on v3 (nothing) and +0.03 to +0.11 on v4 (all nine split x rule cells positive). On v3 everything
   tuning buys is available by choosing one number, z.
 - M1b (constrained search) launched as 2026-12-18-a (v4) and 2026-12-18-b (v3). $0. Budget $1.447 of $1.50 spent.
+
+## 2026-12-18-c and -d — LLM batches R7 (v4) and L1 (v3), as registered (LOG 2026-12-17-b and 2026-12-17 evening)
+- Budget raised from $1.50 to $7.50 on 2026-12-18: Krittaphas topped the account up by $6 and said so. Spent before these runs: $1.447.
+- 2026-12-18-c = R7: opro_se@10 on v4, 5 tuning draws, splits 0-2, seeds 0-14, prompt and code unchanged. Controls: run 2026-12-17-b (tpe, random).
+- 2026-12-18-d = L1: the same on v3. Controls: runs 2026-12-16-b and -c.
+- Cost measured on 25 earlier opro_se jobs: $0.028 per job on average, at most $0.031. 90 jobs, about $2.5; each job capped at $0.06, so at most $5.40.
+- Analysis as registered: `python research/confirm.py v4 --runs 2026-12-17-b 2026-12-18-c --out results/anatomy/2026-12-18-v4-llm.json` and
+  `python research/confirm.py v3 --runs 2026-12-16-b 2026-12-16-c 2026-12-18-d --out results/anatomy/2026-12-18-v3-llm.json` ("x opro_se@10 > tpe@10",
+  "x opro_se@10 > random@10"), all seeds reported, a failed job rerun with the same seed. L2 (opro_fb) and L3 (opro_warm) follow when these are in.
