@@ -1,0 +1,728 @@
+{
+  "method": "tpe+c95",
+  "benchmark": "v3",
+  "seed": 9,
+  "evals": 40,
+  "budget_images": 150,
+  "tune_draws": 5,
+  "split_seed": 0,
+  "objective": "pass s.t. catch >= 0.95",
+  "n_tune": 74,
+  "n_test": 70,
+  "iterations": [
+    {
+      "iteration": 0,
+      "gate": "split 20/20/20/20/20, recall 0.03, acc 0.02, cat 0.1, z 0",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 20, noise 20, blur 20, occlusion 20\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.1\nConfidence margin z: 0\n",
+      "tune": {
+        "catch": 0.6592592592592592,
+        "pass": 0.6425531914893617,
+        "score": 0.42360914105594955,
+        "obj": -0.3407407407407408
+      },
+      "test": {
+        "catch": 0.8724,
+        "pass": 0.5306666666666666,
+        "score": 0.4629535999999999
+      },
+      "seconds": 1.71
+    },
+    {
+      "iteration": 1,
+      "gate": "split 0.8/39.1/38.6/10.4/11.1, recall 0.0437117, acc 0.0837016, cat 0.10365, z -1.16612",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 0.8, low_light 39.1, noise 38.6, blur 10.4, occlusion 11.1\nMax risk-recall drop: 0.0437117\nMax accuracy drop: 0.0837016\nMax per-category risk-recall drop: 0.10365\nConfidence margin z: -1.16612\n",
+      "tune": {
+        "catch": 0.24444444444444444,
+        "pass": 0.9531914893617022,
+        "score": 0.23300236406619385,
+        "obj": -0.7555555555555555
+      },
+      "test": {
+        "catch": 0.4502,
+        "pass": 0.981,
+        "score": 0.4416462
+      },
+      "seconds": 1.56
+    },
+    {
+      "iteration": 2,
+      "gate": "split 28/30.3/1.2/22.3/18.2, recall 0.179601, acc 0.13338, cat off, z -0.0676142",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 28, low_light 30.3, noise 1.2, blur 22.3, occlusion 18.2\nMax risk-recall drop: 0.179601\nMax accuracy drop: 0.13338\nMax per-category risk-recall drop: off\nConfidence margin z: -0.0676142\n",
+      "tune": {
+        "catch": 0.0,
+        "pass": 1.0,
+        "score": 0.0,
+        "obj": -1.0
+      },
+      "test": {
+        "catch": 0.1844,
+        "pass": 1.0,
+        "score": 0.1844
+      },
+      "seconds": 0.76
+    },
+    {
+      "iteration": 3,
+      "gate": "split 18.6/22.1/12.5/25.2/21.6, recall 0.196672, acc 0.0339273, cat off, z 1.2477",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 18.6, low_light 22.1, noise 12.5, blur 25.2, occlusion 21.6\nMax risk-recall drop: 0.196672\nMax accuracy drop: 0.0339273\nMax per-category risk-recall drop: off\nConfidence margin z: 1.2477\n",
+      "tune": {
+        "catch": 0.2518518518518518,
+        "pass": 0.9446808510638298,
+        "score": 0.23791962174940898,
+        "obj": -0.7481481481481482
+      },
+      "test": {
+        "catch": 0.5366,
+        "pass": 0.8355555555555556,
+        "score": 0.4483591111111111
+      },
+      "seconds": 0.76
+    },
+    {
+      "iteration": 4,
+      "gate": "split 27.5/31/5.9/7.8/27.9, recall 0.181255, acc 0.151656, cat off, z 1.05269",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 27.5, low_light 31, noise 5.9, blur 7.8, occlusion 27.9\nMax risk-recall drop: 0.181255\nMax accuracy drop: 0.151656\nMax per-category risk-recall drop: off\nConfidence margin z: 1.05269\n",
+      "tune": {
+        "catch": 0.02962962962962963,
+        "pass": 1.0,
+        "score": 0.02962962962962963,
+        "obj": -0.9703703703703703
+      },
+      "test": {
+        "catch": 0.276,
+        "pass": 0.9997777777777778,
+        "score": 0.27593866666666667
+      },
+      "seconds": 0.81
+    },
+    {
+      "iteration": 5,
+      "gate": "split 20.1/19.4/17.7/35.3/7.6, recall 0.137535, acc 0.140706, cat 0.194135, z 1.19027",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 20.1, low_light 19.4, noise 17.7, blur 35.3, occlusion 7.6\nMax risk-recall drop: 0.137535\nMax accuracy drop: 0.140706\nMax per-category risk-recall drop: 0.194135\nConfidence margin z: 1.19027\n",
+      "tune": {
+        "catch": 0.5111111111111111,
+        "pass": 0.7957446808510639,
+        "score": 0.4067139479905437,
+        "obj": -0.48888888888888893
+      },
+      "test": {
+        "catch": 0.876,
+        "pass": 0.46555555555555556,
+        "score": 0.40782666666666667
+      },
+      "seconds": 1.74
+    },
+    {
+      "iteration": 6,
+      "gate": "split 30.4/3.5/2.5/11.2/52.4, recall 0.0325212, acc 0.0277477, cat off, z 1.48868",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 30.4, low_light 3.5, noise 2.5, blur 11.2, occlusion 52.4\nMax risk-recall drop: 0.0325212\nMax accuracy drop: 0.0277477\nMax per-category risk-recall drop: off\nConfidence margin z: 1.48868\n",
+      "tune": {
+        "catch": 0.9925925925925926,
+        "pass": 0.2553191489361702,
+        "score": 0.25342789598108745,
+        "obj": 0.2553191489361702
+      },
+      "test": {
+        "catch": 0.9554,
+        "pass": 0.286,
+        "score": 0.2732444
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 7,
+      "gate": "split 33.7/11.2/38.3/1/15.8, recall 0.0399267, acc 0.068561, cat off, z 0.0717316",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 33.7, low_light 11.2, noise 38.3, blur 1, occlusion 15.8\nMax risk-recall drop: 0.0399267\nMax accuracy drop: 0.068561\nMax per-category risk-recall drop: off\nConfidence margin z: 0.0717316\n",
+      "tune": {
+        "catch": 0.5703703703703704,
+        "pass": 0.7319148936170212,
+        "score": 0.4174625689519307,
+        "obj": -0.4296296296296296
+      },
+      "test": {
+        "catch": 0.7208,
+        "pass": 0.7767777777777778,
+        "score": 0.5599014222222223
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 8,
+      "gate": "split 11.8/12/12.8/40.3/23, recall 0.11678, acc 0.0988673, cat off, z 0.781082",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 11.8, low_light 12, noise 12.8, blur 40.3, occlusion 23\nMax risk-recall drop: 0.11678\nMax accuracy drop: 0.0988673\nMax per-category risk-recall drop: off\nConfidence margin z: 0.781082\n",
+      "tune": {
+        "catch": 0.3037037037037037,
+        "pass": 0.9404255319148936,
+        "score": 0.2856107171000788,
+        "obj": -0.6962962962962963
+      },
+      "test": {
+        "catch": 0.4852,
+        "pass": 0.9775555555555555,
+        "score": 0.47430995555555555
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 9,
+      "gate": "split 13.4/43.1/10/6.2/27.3, recall 0.0983858, acc 0.0366305, cat off, z -0.553504",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 13.4, low_light 43.1, noise 10, blur 6.2, occlusion 27.3\nMax risk-recall drop: 0.0983858\nMax accuracy drop: 0.0366305\nMax per-category risk-recall drop: off\nConfidence margin z: -0.553504\n",
+      "tune": {
+        "catch": 0.08888888888888889,
+        "pass": 1.0,
+        "score": 0.08888888888888889,
+        "obj": -0.9111111111111111
+      },
+      "test": {
+        "catch": 0.298,
+        "pass": 0.9983333333333333,
+        "score": 0.2975033333333333
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 10,
+      "gate": "split 26.2/16/1.8/20.3/35.7, recall 0.0245705, acc 0.127544, cat off, z 2.26384",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 26.2, low_light 16, noise 1.8, blur 20.3, occlusion 35.7\nMax risk-recall drop: 0.0245705\nMax accuracy drop: 0.127544\nMax per-category risk-recall drop: off\nConfidence margin z: 2.26384\n",
+      "tune": {
+        "catch": 0.9481481481481482,
+        "pass": 0.2723404255319149,
+        "score": 0.2582190701339638,
+        "obj": -0.051851851851851816
+      },
+      "test": {
+        "catch": 0.9546,
+        "pass": 0.20522222222222222,
+        "score": 0.19590513333333334
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 11,
+      "gate": "split 24.2/22.5/4.9/5.1/43.3, recall 0.0399377, acc 0.0538247, cat off, z 1.63282",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 24.2, low_light 22.5, noise 4.9, blur 5.1, occlusion 43.3\nMax risk-recall drop: 0.0399377\nMax accuracy drop: 0.0538247\nMax per-category risk-recall drop: off\nConfidence margin z: 1.63282\n",
+      "tune": {
+        "catch": 0.9703703703703703,
+        "pass": 0.31063829787234043,
+        "score": 0.3014342001576044,
+        "obj": 0.31063829787234043
+      },
+      "test": {
+        "catch": 0.9284,
+        "pass": 0.406,
+        "score": 0.37693040000000005
+      },
+      "seconds": 0.76
+    },
+    {
+      "iteration": 12,
+      "gate": "split 21.7/15.4/8.5/3.6/50.9, recall 0.0560013, acc 0.0230092, cat off, z 1.21315",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 21.7, low_light 15.4, noise 8.5, blur 3.6, occlusion 50.9\nMax risk-recall drop: 0.0560013\nMax accuracy drop: 0.0230092\nMax per-category risk-recall drop: off\nConfidence margin z: 1.21315\n",
+      "tune": {
+        "catch": 0.837037037037037,
+        "pass": 0.5574468085106383,
+        "score": 0.46660362490149726,
+        "obj": -0.16296296296296298
+      },
+      "test": {
+        "catch": 0.8488,
+        "pass": 0.5298888888888889,
+        "score": 0.44976968888888885
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 13,
+      "gate": "split 30.3/25.2/9.2/1.6/33.7, recall 0.0167651, acc 0.0119429, cat off, z 2.54129",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 30.3, low_light 25.2, noise 9.2, blur 1.6, occlusion 33.7\nMax risk-recall drop: 0.0167651\nMax accuracy drop: 0.0119429\nMax per-category risk-recall drop: off\nConfidence margin z: 2.54129\n",
+      "tune": {
+        "catch": 0.9629629629629629,
+        "pass": 0.06808510638297872,
+        "score": 0.06556343577620173,
+        "obj": 0.06808510638297872
+      },
+      "test": {
+        "catch": 0.9844,
+        "pass": 0.03933333333333333,
+        "score": 0.03871973333333333
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 14,
+      "gate": "split 24.9/8.7/9.2/9.6/47.7, recall 0.0361134, acc 0.0332693, cat off, z 1.69584",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 24.9, low_light 8.7, noise 9.2, blur 9.6, occlusion 47.7\nMax risk-recall drop: 0.0361134\nMax accuracy drop: 0.0332693\nMax per-category risk-recall drop: off\nConfidence margin z: 1.69584\n",
+      "tune": {
+        "catch": 0.8814814814814815,
+        "pass": 0.28085106382978725,
+        "score": 0.247565011820331,
+        "obj": -0.11851851851851847
+      },
+      "test": {
+        "catch": 0.949,
+        "pass": 0.2911111111111111,
+        "score": 0.2762644444444444
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 15,
+      "gate": "split 14.7/12.7/2.5/35.2/34.8, recall 0.0597362, acc 0.0294608, cat off, z 2.39514",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 14.7, low_light 12.7, noise 2.5, blur 35.2, occlusion 34.8\nMax risk-recall drop: 0.0597362\nMax accuracy drop: 0.0294608\nMax per-category risk-recall drop: off\nConfidence margin z: 2.39514\n",
+      "tune": {
+        "catch": 0.8592592592592593,
+        "pass": 0.3574468085106383,
+        "score": 0.3071394799054374,
+        "obj": -0.14074074074074072
+      },
+      "test": {
+        "catch": 0.9524,
+        "pass": 0.27166666666666667,
+        "score": 0.2587353333333333
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 16,
+      "gate": "split 22/20.6/8.6/1.9/46.8, recall 0.0153098, acc 0.053922, cat off, z 0.0273606",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 22, low_light 20.6, noise 8.6, blur 1.9, occlusion 46.8\nMax risk-recall drop: 0.0153098\nMax accuracy drop: 0.053922\nMax per-category risk-recall drop: off\nConfidence margin z: 0.0273606\n",
+      "tune": {
+        "catch": 0.8518518518518519,
+        "pass": 0.6425531914893617,
+        "score": 0.5473601260835304,
+        "obj": -0.14814814814814814
+      },
+      "test": {
+        "catch": 0.8486,
+        "pass": 0.6481111111111111,
+        "score": 0.5499870888888889
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 17,
+      "gate": "split 31.3/17/8.2/11.2/32.3, recall 0.0591489, acc 0.0815481, cat off, z 1.96225",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 31.3, low_light 17, noise 8.2, blur 11.2, occlusion 32.3\nMax risk-recall drop: 0.0591489\nMax accuracy drop: 0.0815481\nMax per-category risk-recall drop: off\nConfidence margin z: 1.96225\n",
+      "tune": {
+        "catch": 0.8740740740740741,
+        "pass": 0.5787234042553191,
+        "score": 0.5058471237194642,
+        "obj": -0.12592592592592589
+      },
+      "test": {
+        "catch": 0.9012,
+        "pass": 0.4718888888888889,
+        "score": 0.42526626666666667
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 18,
+      "gate": "split 18.1/1.6/6.3/34.1/40, recall 0.000407462, acc 0.0664971, cat off, z 1.20444",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 18.1, low_light 1.6, noise 6.3, blur 34.1, occlusion 40\nMax risk-recall drop: 0.000407462\nMax accuracy drop: 0.0664971\nMax per-category risk-recall drop: off\nConfidence margin z: 1.20444\n",
+      "tune": {
+        "catch": 1.0,
+        "pass": 0.2170212765957447,
+        "score": 0.2170212765957447,
+        "obj": 0.2170212765957447
+      },
+      "test": {
+        "catch": 0.9626,
+        "pass": 0.21588888888888888,
+        "score": 0.20781464444444445
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 19,
+      "gate": "split 25.6/1.4/4.6/6.8/61.7, recall 0.0484324, acc 0.111094, cat off, z 1.33258",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 25.6, low_light 1.4, noise 4.6, blur 6.8, occlusion 61.7\nMax risk-recall drop: 0.0484324\nMax accuracy drop: 0.111094\nMax per-category risk-recall drop: off\nConfidence margin z: 1.33258\n",
+      "tune": {
+        "catch": 0.762962962962963,
+        "pass": 0.5957446808510638,
+        "score": 0.4545311268715524,
+        "obj": -0.23703703703703705
+      },
+      "test": {
+        "catch": 0.8694,
+        "pass": 0.5915555555555555,
+        "score": 0.5142983999999999
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 20,
+      "gate": "split 24.8/13.1/17.6/11/33.6, recall 0.021999, acc 0.0567484, cat off, z 0.979686",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 24.8, low_light 13.1, noise 17.6, blur 11, occlusion 33.6\nMax risk-recall drop: 0.021999\nMax accuracy drop: 0.0567484\nMax per-category risk-recall drop: off\nConfidence margin z: 0.979686\n",
+      "tune": {
+        "catch": 0.9407407407407408,
+        "pass": 0.41702127659574467,
+        "score": 0.39230890464933016,
+        "obj": -0.059259259259259234
+      },
+      "test": {
+        "catch": 0.9246,
+        "pass": 0.40555555555555556,
+        "score": 0.3749766666666667
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 21,
+      "gate": "split 25.4/6.2/9.7/12.4/46.3, recall 0.00512819, acc 0.0556997, cat off, z 1.7408",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 25.4, low_light 6.2, noise 9.7, blur 12.4, occlusion 46.3\nMax risk-recall drop: 0.00512819\nMax accuracy drop: 0.0556997\nMax per-category risk-recall drop: off\nConfidence margin z: 1.7408\n",
+      "tune": {
+        "catch": 0.9777777777777777,
+        "pass": 0.16595744680851063,
+        "score": 0.1622695035460993,
+        "obj": 0.16595744680851063
+      },
+      "test": {
+        "catch": 0.969,
+        "pass": 0.152,
+        "score": 0.147288
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 22,
+      "gate": "split 18/10.8/18.1/21.7/31.4, recall 0.00932109, acc 0.105134, cat off, z 0.548052",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 18, low_light 10.8, noise 18.1, blur 21.7, occlusion 31.4\nMax risk-recall drop: 0.00932109\nMax accuracy drop: 0.105134\nMax per-category risk-recall drop: off\nConfidence margin z: 0.548052\n",
+      "tune": {
+        "catch": 0.9555555555555556,
+        "pass": 0.40425531914893614,
+        "score": 0.3862884160756501,
+        "obj": 0.40425531914893614
+      },
+      "test": {
+        "catch": 0.9118,
+        "pass": 0.42933333333333334,
+        "score": 0.39146613333333335
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 23,
+      "gate": "split 30.6/1.4/4.4/14.5/49.2, recall 0.0341147, acc 0.0371674, cat off, z 1.68541",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 30.6, low_light 1.4, noise 4.4, blur 14.5, occlusion 49.2\nMax risk-recall drop: 0.0341147\nMax accuracy drop: 0.0371674\nMax per-category risk-recall drop: off\nConfidence margin z: 1.68541\n",
+      "tune": {
+        "catch": 0.9629629629629629,
+        "pass": 0.2723404255319149,
+        "score": 0.2622537431048069,
+        "obj": 0.2723404255319149
+      },
+      "test": {
+        "catch": 0.9478,
+        "pass": 0.3418888888888889,
+        "score": 0.3240422888888889
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 24,
+      "gate": "split 27.1/4.3/2.2/19.5/46.9, recall 0.0348215, acc 0.0614758, cat off, z 2.59503",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 27.1, low_light 4.3, noise 2.2, blur 19.5, occlusion 46.9\nMax risk-recall drop: 0.0348215\nMax accuracy drop: 0.0614758\nMax per-category risk-recall drop: off\nConfidence margin z: 2.59503\n",
+      "tune": {
+        "catch": 0.9555555555555556,
+        "pass": 0.20425531914893616,
+        "score": 0.195177304964539,
+        "obj": 0.20425531914893616
+      },
+      "test": {
+        "catch": 0.9656,
+        "pass": 0.20333333333333334,
+        "score": 0.19633866666666666
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 25,
+      "gate": "split 11.5/16.1/7.5/21.2/43.7, recall 0.0380036, acc 0.0217835, cat off, z 1.07285",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 11.5, low_light 16.1, noise 7.5, blur 21.2, occlusion 43.7\nMax risk-recall drop: 0.0380036\nMax accuracy drop: 0.0217835\nMax per-category risk-recall drop: off\nConfidence margin z: 1.07285\n",
+      "tune": {
+        "catch": 0.9407407407407408,
+        "pass": 0.4,
+        "score": 0.37629629629629635,
+        "obj": -0.059259259259259234
+      },
+      "test": {
+        "catch": 0.9078,
+        "pass": 0.46244444444444444,
+        "score": 0.4198070666666667
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 26,
+      "gate": "split 25.4/5.6/4.3/19.9/44.8, recall 0.0227583, acc 0.0849199, cat off, z 1.28682",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 25.4, low_light 5.6, noise 4.3, blur 19.9, occlusion 44.8\nMax risk-recall drop: 0.0227583\nMax accuracy drop: 0.0849199\nMax per-category risk-recall drop: off\nConfidence margin z: 1.28682\n",
+      "tune": {
+        "catch": 0.9111111111111111,
+        "pass": 0.3446808510638298,
+        "score": 0.3140425531914893,
+        "obj": -0.0888888888888889
+      },
+      "test": {
+        "catch": 0.922,
+        "pass": 0.4022222222222222,
+        "score": 0.3708488888888889
+      },
+      "seconds": 0.76
+    },
+    {
+      "iteration": 27,
+      "gate": "split 28.8/12.1/3.8/8.5/46.8, recall 0.0744787, acc 0.0902817, cat off, z 0.342015",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 28.8, low_light 12.1, noise 3.8, blur 8.5, occlusion 46.8\nMax risk-recall drop: 0.0744787\nMax accuracy drop: 0.0902817\nMax per-category risk-recall drop: off\nConfidence margin z: 0.342015\n",
+      "tune": {
+        "catch": 0.3037037037037037,
+        "pass": 0.9617021276595744,
+        "score": 0.29207249802994484,
+        "obj": -0.6962962962962963
+      },
+      "test": {
+        "catch": 0.5824,
+        "pass": 0.9513333333333334,
+        "score": 0.5540565333333334
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 28,
+      "gate": "split 29.7/15.2/9.6/4/41.5, recall 0.0705115, acc 0.0298822, cat off, z 2.54569",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 29.7, low_light 15.2, noise 9.6, blur 4, occlusion 41.5\nMax risk-recall drop: 0.0705115\nMax accuracy drop: 0.0298822\nMax per-category risk-recall drop: off\nConfidence margin z: 2.54569\n",
+      "tune": {
+        "catch": 0.8962962962962963,
+        "pass": 0.2765957446808511,
+        "score": 0.2479117415287628,
+        "obj": -0.10370370370370374
+      },
+      "test": {
+        "catch": 0.9596,
+        "pass": 0.19377777777777777,
+        "score": 0.18594915555555555
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 29,
+      "gate": "split 39/6.6/1.5/17.8/35, recall 0.0284577, acc 0.0310663, cat off, z 2.22295",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 39, low_light 6.6, noise 1.5, blur 17.8, occlusion 35\nMax risk-recall drop: 0.0284577\nMax accuracy drop: 0.0310663\nMax per-category risk-recall drop: off\nConfidence margin z: 2.22295\n",
+      "tune": {
+        "catch": 0.9629629629629629,
+        "pass": 0.40425531914893614,
+        "score": 0.38928289992119774,
+        "obj": 0.40425531914893614
+      },
+      "test": {
+        "catch": 0.9604,
+        "pass": 0.227,
+        "score": 0.2180108
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 30,
+      "gate": "split 40.4/16.2/0/20/23.4, recall 0.036301, acc 0.0533629, cat off, z 1.72725",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 40.4, low_light 16.2, noise 0, blur 20, occlusion 23.4\nMax risk-recall drop: 0.036301\nMax accuracy drop: 0.0533629\nMax per-category risk-recall drop: off\nConfidence margin z: 1.72725\n",
+      "tune": {
+        "catch": 0.8814814814814815,
+        "pass": 0.41702127659574467,
+        "score": 0.3675965327029157,
+        "obj": -0.11851851851851847
+      },
+      "test": {
+        "catch": 0.9232,
+        "pass": 0.44277777777777777,
+        "score": 0.40877244444444444
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 31,
+      "gate": "split 39.5/7/1.9/15/36.7, recall 0.024529, acc 0.0554019, cat off, z 1.89938",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 39.5, low_light 7, noise 1.9, blur 15, occlusion 36.7\nMax risk-recall drop: 0.024529\nMax accuracy drop: 0.0554019\nMax per-category risk-recall drop: off\nConfidence margin z: 1.89938\n",
+      "tune": {
+        "catch": 0.9333333333333333,
+        "pass": 0.3276595744680851,
+        "score": 0.3058156028368794,
+        "obj": -0.06666666666666665
+      },
+      "test": {
+        "catch": 0.95,
+        "pass": 0.3312222222222222,
+        "score": 0.31466111111111106
+      },
+      "seconds": 0.74
+    },
+    {
+      "iteration": 32,
+      "gate": "split 31.3/0.8/1.3/19.6/47.1, recall 0.0238595, acc 0.0484314, cat off, z 0.645234",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 31.3, low_light 0.8, noise 1.3, blur 19.6, occlusion 47.1\nMax risk-recall drop: 0.0238595\nMax accuracy drop: 0.0484314\nMax per-category risk-recall drop: off\nConfidence margin z: 0.645234\n",
+      "tune": {
+        "catch": 0.9333333333333333,
+        "pass": 0.4723404255319149,
+        "score": 0.4408510638297873,
+        "obj": -0.06666666666666665
+      },
+      "test": {
+        "catch": 0.884,
+        "pass": 0.5842222222222222,
+        "score": 0.5164524444444444
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 33,
+      "gate": "split 31.8/6.4/4.4/19.1/38.3, recall 0.0480268, acc 0.0222022, cat off, z 2.90002",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 31.8, low_light 6.4, noise 4.4, blur 19.1, occlusion 38.3\nMax risk-recall drop: 0.0480268\nMax accuracy drop: 0.0222022\nMax per-category risk-recall drop: off\nConfidence margin z: 2.90002\n",
+      "tune": {
+        "catch": 0.9703703703703703,
+        "pass": 0.13617021276595745,
+        "score": 0.13213553979511425,
+        "obj": 0.13617021276595745
+      },
+      "test": {
+        "catch": 0.9774,
+        "pass": 0.07133333333333333,
+        "score": 0.0697212
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 34,
+      "gate": "split 30.1/9.3/8/16.1/36.6, recall 0.046983, acc 0.00964808, cat off, z 1.91942",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 30.1, low_light 9.3, noise 8, blur 16.1, occlusion 36.6\nMax risk-recall drop: 0.046983\nMax accuracy drop: 0.00964808\nMax per-category risk-recall drop: off\nConfidence margin z: 1.91942\n",
+      "tune": {
+        "catch": 0.9851851851851852,
+        "pass": 0.2765957446808511,
+        "score": 0.27249802994483846,
+        "obj": 0.2765957446808511
+      },
+      "test": {
+        "catch": 0.9736,
+        "pass": 0.11444444444444445,
+        "score": 0.11142311111111111
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 35,
+      "gate": "split 35.4/3.4/7.1/14.5/39.5, recall 0.0299005, acc 0.00851367, cat off, z 2.5734",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 35.4, low_light 3.4, noise 7.1, blur 14.5, occlusion 39.5\nMax risk-recall drop: 0.0299005\nMax accuracy drop: 0.00851367\nMax per-category risk-recall drop: off\nConfidence margin z: 2.5734\n",
+      "tune": {
+        "catch": 1.0,
+        "pass": 0.05531914893617021,
+        "score": 0.05531914893617021,
+        "obj": 0.05531914893617021
+      },
+      "test": {
+        "catch": 0.9932,
+        "pass": 0.020444444444444446,
+        "score": 0.020305422222222223
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 36,
+      "gate": "split 31.5/9.9/10.9/16/31.7, recall 0.0238707, acc 0.04181, cat off, z 1.78712",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 31.5, low_light 9.9, noise 10.9, blur 16, occlusion 31.7\nMax risk-recall drop: 0.0238707\nMax accuracy drop: 0.04181\nMax per-category risk-recall drop: off\nConfidence margin z: 1.78712\n",
+      "tune": {
+        "catch": 0.9925925925925926,
+        "pass": 0.2127659574468085,
+        "score": 0.2111899133175729,
+        "obj": 0.2127659574468085
+      },
+      "test": {
+        "catch": 0.9524,
+        "pass": 0.297,
+        "score": 0.28286279999999997
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 37,
+      "gate": "split 19.7/13.7/1.4/9.4/55.8, recall 0.0456159, acc 0.0490474, cat off, z 2.07093",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 19.7, low_light 13.7, noise 1.4, blur 9.4, occlusion 55.8\nMax risk-recall drop: 0.0456159\nMax accuracy drop: 0.0490474\nMax per-category risk-recall drop: off\nConfidence margin z: 2.07093\n",
+      "tune": {
+        "catch": 0.9851851851851852,
+        "pass": 0.17446808510638298,
+        "score": 0.17188337273443657,
+        "obj": 0.17446808510638298
+      },
+      "test": {
+        "catch": 0.9442,
+        "pass": 0.3248888888888889,
+        "score": 0.3067600888888889
+      },
+      "seconds": 0.76
+    },
+    {
+      "iteration": 38,
+      "gate": "split 30.5/6.5/8.3/19.9/34.7, recall 0.0151563, acc 0.00540774, cat off, z 1.45975",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 30.5, low_light 6.5, noise 8.3, blur 19.9, occlusion 34.7\nMax risk-recall drop: 0.0151563\nMax accuracy drop: 0.00540774\nMax per-category risk-recall drop: off\nConfidence margin z: 1.45975\n",
+      "tune": {
+        "catch": 0.9555555555555556,
+        "pass": 0.0851063829787234,
+        "score": 0.08132387706855793,
+        "obj": 0.0851063829787234
+      },
+      "test": {
+        "catch": 0.9754,
+        "pass": 0.11944444444444445,
+        "score": 0.11650611111111112
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 39,
+      "gate": "split 25/9.2/8.5/27/30.2, recall 0.0214744, acc 0.0298905, cat off, z 1.62368",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 25, low_light 9.2, noise 8.5, blur 27, occlusion 30.2\nMax risk-recall drop: 0.0214744\nMax accuracy drop: 0.0298905\nMax per-category risk-recall drop: off\nConfidence margin z: 1.62368\n",
+      "tune": {
+        "catch": 0.9629629629629629,
+        "pass": 0.2936170212765957,
+        "score": 0.28274231678486994,
+        "obj": 0.2936170212765957
+      },
+      "test": {
+        "catch": 0.9508,
+        "pass": 0.29033333333333333,
+        "score": 0.2760489333333333
+      },
+      "seconds": 0.75
+    },
+    {
+      "iteration": 40,
+      "gate": "split 30.4/13.6/6.3/22.3/27.4, recall 0.0289584, acc 0.0569112, cat off, z 2.32975",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 30.4, low_light 13.6, noise 6.3, blur 22.3, occlusion 27.4\nMax risk-recall drop: 0.0289584\nMax accuracy drop: 0.0569112\nMax per-category risk-recall drop: off\nConfidence margin z: 2.32975\n",
+      "tune": {
+        "catch": 0.9925925925925926,
+        "pass": 0.17446808510638298,
+        "score": 0.17317572892040978,
+        "obj": 0.17446808510638298
+      },
+      "test": {
+        "catch": 0.9564,
+        "pass": 0.24033333333333334,
+        "score": 0.22985480000000003
+      },
+      "seconds": 0.74
+    }
+  ],
+  "best": {
+    "iteration": 22,
+    "gate": "split 18/10.8/18.1/21.7/31.4, recall 0.00932109, acc 0.105134, cat off, z 0.548052",
+    "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 18, low_light 10.8, noise 18.1, blur 21.7, occlusion 31.4\nMax risk-recall drop: 0.00932109\nMax accuracy drop: 0.105134\nMax per-category risk-recall drop: off\nConfidence margin z: 0.548052\n",
+    "tune": {
+      "catch": 0.9555555555555556,
+      "pass": 0.40425531914893614,
+      "score": 0.3862884160756501,
+      "obj": 0.40425531914893614
+    },
+    "test": {
+      "catch": 0.9118,
+      "pass": 0.42933333333333334,
+      "score": 0.39146613333333335
+    },
+    "seconds": 0.74
+  }
+}
