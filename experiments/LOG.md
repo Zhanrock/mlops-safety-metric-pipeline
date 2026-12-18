@@ -496,3 +496,28 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Analysis as registered: `python research/confirm.py v4 --runs 2026-12-17-b 2026-12-18-c --out results/anatomy/2026-12-18-v4-llm.json` and
   `python research/confirm.py v3 --runs 2026-12-16-b 2026-12-16-c 2026-12-18-d --out results/anatomy/2026-12-18-v3-llm.json` ("x opro_se@10 > tpe@10",
   "x opro_se@10 > random@10"), all seeds reported, a failed job rerun with the same seed. L2 (opro_fb) and L3 (opro_warm) follow when these are in.
+
+## 2026-12-18 (evening) — results of R7, L1 and M1b; launch of L2 and L3 as 2026-12-18-e
+- Commands (as registered): `python research/confirm.py v4 --runs 2026-12-17-b 2026-12-18-c --out results/anatomy/2026-12-18-v4-llm.json`,
+  `python research/confirm.py v3 --runs 2026-12-16-b 2026-12-16-c 2026-12-18-d --out results/anatomy/2026-12-18-v3-llm.json` (stdout kept as
+  `results/anatomy/2026-12-18-v3-llm.log`), `python research/constrained.py --out results/anatomy/2026-12-18-constrained.json` (new script, implements
+  the M1b hypotheses exactly as registered). Results of 2026-12-18-a and -c copied onto this branch so that it holds every run. All 90 LLM jobs completed, none failed.
+- **R7 (v4) not confirmed.** opro_se@10 TEST catch x pass 0.619 / 0.617 / 0.622 against tpe@10 0.580 / 0.607 / 0.587: +0.038 (p = 0.002), +0.010 (p = 0.39),
+  +0.035 (p = 0.18), one split of three. Secondary, against random@10: p < 0.001, 0.009, 0.15 (partly). For context (not registered): level with tpe@40
+  (0.605 / 0.622 / 0.644) and with the two-parameter gate (0.607 / 0.609 / 0.628); catch 0.75-0.81, pass 0.77-0.83.
+- **L1 (v3) confirmed.** Duplicate-free, opro_se@10 0.534 / 0.488 / 0.541 against tpe@10 0.490 / 0.456 / 0.467: +0.044 (p = 0.011), +0.031 (p = 0.005),
+  +0.074 (p < 0.001). Secondary, against random@10: p = 0.068, 0.31, 0.016 (not confirmed). For context: tpe@40 0.518 / 0.495 / 0.515; the
+  two-parameter gate, no search, 0.580 / 0.514 / 0.585 stays above it on every split.
+- **M1b (constrained search).** v4: C1 confirmed at both floors (TEST pass over the default +0.15 to +0.23 at c = 0.90 with catch 0.89-0.94; +0.03 to +0.07
+  at c = 0.95 with catch 0.93-0.96, i.e. at the default's catch 0.95-0.96); C2 confirmed; C3 not confirmed (TPE no better than random, p >= 0.25).
+  v3: C1 not confirmed at either floor (pass falls 0.07-0.23 below the default, because both floors are above the default's own catch 0.82-0.87);
+  C2 confirmed; C3 not confirmed. The written expectation held on v3 and at 0.90 on v4; at 0.95 on v4 C1 holds but the gain is small.
+- **Spend:** c $1.207, d $1.255; total $3.908 of $7.50 (max job $0.034).
+- **2026-12-18-e = L2 + L3 on v3**, as registered under 2026-12-17 (evening): opro_fb and opro_warm, 10 evaluations, 5 tuning draws, splits 0-2, seeds 0-14,
+  prompts and code unchanged. Per-job caps $0.05 (opro_fb) and $0.029 (opro_warm), so that the worst case ($2.25 + $1.31) stays inside the remaining $3.59;
+  expected about $1.45 + $0.75 (opro_se jobs cost $0.027-0.028, max $0.034; fault feedback adds about 250 input tokens a call, opro_warm makes 5 calls).
+  A job that stops at its cap is reported as such. Analysis: `python research/confirm.py v3 --runs 2026-12-16-b 2026-12-16-c 2026-12-18-d 2026-12-18-e`
+  (L2: opro_fb@10 > opro_se@10; L3: opro_warm@10 > random@10 and mean opro_warm@10 >= mean opro_se@10 - 0.02). PrivGrad budget read first: about $11.85 of $15.5.
+- Bookkeeping (2026-12-18, 22:15 +0700): the analysis above was written by the 19:43 run, which stopped before committing. Re-checked before committing:
+  confirm.py outputs, constrained.py hypotheses and the spend sum ($3.908) reproduce the figures above; tests/research pass (18). PrivGrad re-read: $11.85 of $15.5.
+  2026-12-18-e launched now, unchanged.
