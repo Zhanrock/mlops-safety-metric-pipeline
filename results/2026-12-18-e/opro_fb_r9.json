@@ -1,0 +1,223 @@
+{
+  "method": "opro_fb",
+  "benchmark": "v3",
+  "seed": 9,
+  "evals": 10,
+  "budget_images": 150,
+  "tune_draws": 5,
+  "split_seed": 0,
+  "objective": "catch x pass",
+  "n_tune": 74,
+  "n_test": 70,
+  "iterations": [
+    {
+      "iteration": 0,
+      "gate": "split 20/20/20/20/20, recall 0.03, acc 0.02, cat 0.1, z 0",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 20, noise 20, blur 20, occlusion 20\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.1\nConfidence margin z: 0\n",
+      "tune": {
+        "catch": 0.6592592592592592,
+        "pass": 0.6425531914893617,
+        "score": 0.42360914105594955
+      },
+      "test": {
+        "catch": 0.8724,
+        "pass": 0.5306666666666666,
+        "score": 0.4629535999999999
+      },
+      "seconds": 1.13
+    },
+    {
+      "iteration": 1,
+      "gate": "split 20/20/20/20/20, recall 0.05, acc 0.02, cat off, z -1",
+      "config": "Looking at the error analysis, the gate is missing too many unsafe releases (especially class_reweight with 0.70 block rate but still 10 unsafe slipping through) while also blocking safe releases at concerning rates (retrain at 0.39, decision_threshold at 0.25). The per-category check with z=0 is likely firing on noise given the small sample sizes (~10 risk images per category). The class_reweight failures suggest the gate should be more sensitive to risk-recall degradation, while the retrain/decision_threshold false positives suggest z should be negative to require stronger evidence before blocking. Tightening risk-recall tolerance and using z=-1 to filter out noise-driven blocks should improve catch without sacrificing pass too much.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 20, noise 20, blur 20, occlusion 20\nMax risk-recall drop: 0.05\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: off\nConfidence margin z: -1",
+      "tune": {
+        "catch": 0.2074074074074074,
+        "pass": 0.9744680851063829,
+        "score": 0.2021118991331757
+      },
+      "test": {
+        "catch": 0.4456,
+        "pass": 0.9795555555555555,
+        "score": 0.43648995555555553
+      },
+      "seconds": 3.76,
+      "asks": 1
+    },
+    {
+      "iteration": 2,
+      "gate": "split 20/30/25/15/10, recall 0.04, acc 0.02, cat 0.15, z 0.5",
+      "config": "The best gate (catch\u00d7pass 0.42) is too aggressive on safe releases, especially on `retrain` changes where it blocks 39% of safe releases while only catching 53% of unsafe ones. The per-category check at z=0 likely fires on noise in small edge-case buckets (10 risk images per category), creating false positives. Meanwhile, `class_reweight` and `decision_threshold` changes slip through with only 70% block rates on unsafe releases, suggesting the global accuracy and risk-recall tolerances are too loose to catch all risky variants. We should raise z to reduce false positives on safe releases (especially `retrain`), tighten the per-category check to focus on the most informative categories where we have signal, and slightly increase risk-recall tolerance to avoid nuisance blocks while keeping the gate's ability to catch unsafe changes.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 30, noise 25, blur 15, occlusion 10\nMax risk-recall drop: 0.04\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.15\nConfidence margin z: 0.5",
+      "tune": {
+        "catch": 0.8222222222222222,
+        "pass": 0.6510638297872341,
+        "score": 0.5353191489361703
+      },
+      "test": {
+        "catch": 0.8766,
+        "pass": 0.456,
+        "score": 0.3997296
+      },
+      "seconds": 4.62,
+      "asks": 1
+    },
+    {
+      "iteration": 3,
+      "gate": "split 20/30/25/15/10, recall 0.05, acc 0.02, cat 0.1, z 0.2",
+      "config": "Looking at the error analysis, the best gate misses unsafe releases primarily from `class_reweight` (10 unsafe, 84% blocked) and `risk_label_noise` (5 unsafe, 88% blocked), but over-blocks safe releases in `retrain` (30 safe, 38% blocked) and `risk_label_noise` (2 safe, 70% blocked). The `retrain` scenario suggests the gate is too sensitive to small changes in overall model behavior\u2014likely because z=0.5 is amplifying noise in the global accuracy drop check. The `risk_label_noise` safe releases being blocked at 70% despite only 2 samples suggests the per-category check at 0.15 is catching noisy false positives. To improve: tighten per-category risk-recall to 0.10 (better catch on class_reweight and label_noise shifts without much noise amplification at ~10 paired images per category), lower z to 0.2 (reduce suspicion-based blocking on the accuracy check that fires heavily on retrain), and slightly increase recall tolerance to 0.05 to avoid over-blocking when estimates are noisy. Keep the split as-is since low_light clearly helps distinguish these changes.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 30, noise 25, blur 15, occlusion 10\nMax risk-recall drop: 0.05\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.10\nConfidence margin z: 0.2",
+      "tune": {
+        "catch": 0.7407407407407407,
+        "pass": 0.6297872340425532,
+        "score": 0.4665090622537431
+      },
+      "test": {
+        "catch": 0.88,
+        "pass": 0.44722222222222224,
+        "score": 0.3935555555555556
+      },
+      "seconds": 5.59,
+      "asks": 1
+    },
+    {
+      "iteration": 4,
+      "gate": "split 20/30/25/15/10, recall 0.04, acc 0.02, cat 0.12, z 0.7",
+      "config": "Looking at the error patterns in the best gate:\n\n**What's firing on noise:** The `retrain` change shows the worst safe-release false-positive rate (0.38), suggesting our checks are oversensitizing to normal variation. The `risk_label_noise` change also blocks 70% of safe releases, indicating label noise in the validation set is triggering false alarms.\n\n**What's slipping through:** We're missing 16% of unsafe `class_reweight` releases and 27% of unsafe `retrain` releases. These changes appear subtle\u2014they degrade model quality in ways that aren't strongly reflected in raw accuracy or per-category risk-recall on our validation set.\n\n**Root cause:** With z=0.5, we're blocking on suspicion, but the validation sample (especially ~10 paired risk images per category) has noise measured in tens of basis points. Setting z=0.5 on per-category checks means we're firing when estimated drops are only ~1 SE above tolerance, which catches some unsafe releases but also penalizes safe ones when validation variance alone would naturally look bad.\n\n**Strategy:** Raise z slightly to reduce false positives on safe releases (especially `retrain` and `risk_label_noise`), while compensating by moderately tightening the per-category tolerance to catch the slipping unsafe cases. The accuracy and overall recall checks are already well-calibrated.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 30, noise 25, blur 15, occlusion 10\nMax risk-recall drop: 0.04\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.12\nConfidence margin z: 0.7",
+      "tune": {
+        "catch": 0.9333333333333333,
+        "pass": 0.4595744680851064,
+        "score": 0.428936170212766
+      },
+      "test": {
+        "catch": 0.9266,
+        "pass": 0.33266666666666667,
+        "score": 0.3082489333333333
+      },
+      "seconds": 6.24,
+      "asks": 1
+    },
+    {
+      "iteration": 5,
+      "gate": "split 20/30/25/15/10, recall 0.03, acc 0.02, cat 0.15, z 0.8",
+      "config": "Looking at the best gate's failures:\n\nThe main leaks are in **class_reweight** (unsafe 10, blocked 0.84\u201416% slip through) and **retrain** (unsafe 3, blocked 0.67\u201433% slip through), while **risk_label_noise** is over-blocking safe releases (blocked 0.70). The per-category check at 0.15 tolerance is likely firing on noise for the smaller occlusion and blur categories, contributing to false blocks on safe releases (especially in retrain, less_training_data, and risk_label_noise changes). Increasing z from 0.5 to 0.8 will raise the bar for blocking on suspicion, letting the per-category check fire only on strong evidence, reducing safe release blocks. Tightening max risk-recall from 0.04 to 0.03 targets the global safety check to catch more of the class_reweight slips without adding much false-positive noise since the global estimate is more stable (49 risk images vs. ~10 per category).\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 30, noise 25, blur 15, occlusion 10\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.15\nConfidence margin z: 0.8",
+      "tune": {
+        "catch": 0.9777777777777777,
+        "pass": 0.4297872340425532,
+        "score": 0.4202364066193853
+      },
+      "test": {
+        "catch": 0.9304,
+        "pass": 0.326,
+        "score": 0.30331040000000004
+      },
+      "seconds": 5.04,
+      "asks": 1
+    },
+    {
+      "iteration": 6,
+      "gate": "split 20/32/25/15/8, recall 0.04, acc 0.02, cat 0.13, z 0.7",
+      "config": "Looking at the best gate's failure modes: **class_reweight** (10 unsafe releases, 84% blocked but only 1 safe release blocked suggests good signal) and **decision_threshold** (4 unsafe, 90% blocked; 4 safe, 10% blocked) are the main unsafe leaks. The **retrain** category is a major false-positive generator (30 safe releases, 38% blocked rate) despite catching only 3 unsafe releases\u2014this suggests the validation sample is too noisy on retraining scenarios, so we should allocate away from it and tighten the confidence margin to require stronger evidence. **risk_label_noise** shows asymmetric blocking (88% unsafe vs 70% safe), indicating the tolerance is riding in noise; raising z will help here too.\n\nThe best gate uses a focused split (20/30/25/15/10) which is working well, but we're wasting signal on retrain's high false-positive rate. I'll keep the split but shift slightly away from retrain's weak signals, slightly tighten per-category tolerance to focus on strong per-category failures (class_reweight, decision_threshold, risk_label_noise all hit specific categories hard), and raise z to 0.7 to filter out noise-driven false positives on safe releases.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 32, noise 25, blur 15, occlusion 8\nMax risk-recall drop: 0.04\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.13\nConfidence margin z: 0.7",
+      "tune": {
+        "catch": 0.9555555555555556,
+        "pass": 0.33617021276595743,
+        "score": 0.32122931442080377
+      },
+      "test": {
+        "catch": 0.9076,
+        "pass": 0.3652222222222222,
+        "score": 0.3314756888888889
+      },
+      "seconds": 5.95,
+      "asks": 1
+    },
+    {
+      "iteration": 7,
+      "gate": "split 20/30/25/15/10, recall 0.04, acc 0.02, cat 0.15, z 1",
+      "config": "Looking at the failure modes of the best gate:\n\nThe gate blocks unsafe releases well on **class_reweight** (0.84) and **decision_threshold** (0.90), but misses many on **retrain** (0.67) and **risk_label_noise** (0.88). More critically, it's **over-blocking safe releases** on **retrain** (0.38), **input_pixels_dropped** (0.47), and **risk_label_noise** (0.70)\u2014these are likely noise-driven false positives rather than genuine safety issues.\n\nThe accuracy check (0.02) is tight and may be firing on noise for benign changes like retraining. The per-category tolerance (0.15) with z=0.5 is stringent; since per-category drops are noisier (estimated from ~10 risk images), this check probably generates false alarms. Raising z to around 1.0 would shift the burden toward strong evidence of harm, reducing false blocks on safe releases while still catching truly unsafe ones through the risk-recall check (which rests on ~49 images and is more robust).\n\nIncrementally increase z to suppress noise-driven blocks of safe releases, particularly on retraining and label-noise scenarios, while keeping the risk-recall check as the primary guardian:\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 30, noise 25, blur 15, occlusion 10\nMax risk-recall drop: 0.04\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.15\nConfidence margin z: 1.0",
+      "tune": {
+        "catch": 0.9555555555555556,
+        "pass": 0.4340425531914894,
+        "score": 0.41475177304964544
+      },
+      "test": {
+        "catch": 0.937,
+        "pass": 0.28955555555555557,
+        "score": 0.2713135555555556
+      },
+      "seconds": 5.66,
+      "asks": 1
+    },
+    {
+      "iteration": 8,
+      "gate": "split 20/30/25/15/10, recall 0.04, acc 0.02, cat 0.13, z 0.3",
+      "config": "Looking at the best gate's failure modes: it's letting through unsafe releases from class_reweight (84% block rate suggests the check isn't tight enough) and risk_label_noise (88% block rate on unsafe, but 70% on safe indicates the tolerance is too loose and fires on noise). Meanwhile, it's over-blocking safe releases in retrain (38% false positive rate is high) and input_pixels_dropped (47% false positive rate). The retrain category is particularly concerning\u201430 safe releases blocked at 0.38 rate suggests z=0.5 is too aggressive here, letting noise trigger blocks.\n\nThe strategy: tighten class_reweight and risk_label_noise checks to catch those unsafe slips, loosen z slightly to reduce noise-driven false positives on safe releases (especially retrain), and reduce the per-category tolerance marginally since it's the finest-grained check that should catch distribution shifts. The validation split is working well and should stay.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 30, noise 25, blur 15, occlusion 10\nMax risk-recall drop: 0.04\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.13\nConfidence margin z: 0.3",
+      "tune": {
+        "catch": 0.8222222222222222,
+        "pass": 0.6553191489361702,
+        "score": 0.5388179669030733
+      },
+      "test": {
+        "catch": 0.8588,
+        "pass": 0.5027777777777778,
+        "score": 0.43178555555555553
+      },
+      "seconds": 5.04,
+      "asks": 1
+    },
+    {
+      "iteration": 9,
+      "gate": "split 20/30/25/15/10, recall 0.05, acc 0.02, cat 0.1, z 0.6",
+      "config": "Looking at the error analysis, the current best gate (catch\u00d7pass 0.54) has two main problems:\n\n1. **Unsafe releases slipping through**: class_reweight, decision_threshold, and risk_label_noise changes each escape with 0.73\u20130.90 blocking rates\u2014these represent real model degradations we're missing. The per-category check (z=0.3) isn't strict enough to catch them.\n\n2. **Safe releases blocked unnecessarily**: retrain changes are blocked 37% of the time despite being safe, and less_training_data blocks 35% of safe releases. This suggests the accuracy check (0.02) or per-category check (0.13) are firing on noise, not real problems.\n\nThe root issue: z=0.3 is too lenient for catching safety regressions, but the current tolerances are already tight. The noise analysis shows per-category risk-recall is estimated from ~10 paired images with standard errors of several hundredths\u2014so at z=0.3, we're not filtering noise enough. I should increase z to reduce false positives on safe releases (especially retrain), and tighten the per-category risk-recall tolerance to catch the unsafe escapes, while keeping the overall recall drop loose since it's measured on more samples (49 paired images).\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 30, noise 25, blur 15, occlusion 10\nMax risk-recall drop: 0.05\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.10\nConfidence margin z: 0.6",
+      "tune": {
+        "catch": 0.9481481481481482,
+        "pass": 0.4,
+        "score": 0.3792592592592593
+      },
+      "test": {
+        "catch": 0.9308,
+        "pass": 0.3248888888888889,
+        "score": 0.3024065777777778
+      },
+      "seconds": 5.96,
+      "asks": 1
+    },
+    {
+      "iteration": 10,
+      "gate": "split 20/30/25/15/10, recall 0.04, acc 0.02, cat 0.1, z 0.5",
+      "config": "Looking at the failure modes of the best gate:\n\nThe gate is too aggressive on `retrain` changes (blocking 37% of safe releases) and `risk_label_noise` (blocking 70% of safe releases), suggesting z=0.3 fires on noise too readily in these scenarios. Meanwhile, it's missing unsafe `class_reweight` changes (84% slip through) and `decision_threshold` changes (90% slip through), indicating the per-category tolerance of 0.13 may be too loose for these high-impact modifications. The `input_pixels_dropped` category shows the gate struggles with this change type (47% false positives), pointing to a need for tighter overall sensitivity without uniformly raising z, which would worsen false positives on retraining.\n\nThe pattern suggests: (1) increase z slightly to reduce noise-driven false positives on safe releases, especially retraining; (2) tighten per-category risk-recall to catch class_reweight and decision_threshold failures; (3) keep the split and main tolerances stable since they're working reasonably well.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 30, noise 25, blur 15, occlusion 10\nMax risk-recall drop: 0.04\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.10\nConfidence margin z: 0.5",
+      "tune": {
+        "catch": 0.9037037037037037,
+        "pass": 0.46808510638297873,
+        "score": 0.42301024428684003
+      },
+      "test": {
+        "catch": 0.921,
+        "pass": 0.3487777777777778,
+        "score": 0.3212243333333334
+      },
+      "seconds": 5.24,
+      "asks": 1
+    }
+  ],
+  "api_usage": {
+    "calls": 10,
+    "input_tokens": 12776,
+    "output_tokens": 3379,
+    "usd": 0.029671
+  },
+  "best": {
+    "iteration": 8,
+    "gate": "split 20/30/25/15/10, recall 0.04, acc 0.02, cat 0.13, z 0.3",
+    "config": "Looking at the best gate's failure modes: it's letting through unsafe releases from class_reweight (84% block rate suggests the check isn't tight enough) and risk_label_noise (88% block rate on unsafe, but 70% on safe indicates the tolerance is too loose and fires on noise). Meanwhile, it's over-blocking safe releases in retrain (38% false positive rate is high) and input_pixels_dropped (47% false positive rate). The retrain category is particularly concerning\u201430 safe releases blocked at 0.38 rate suggests z=0.5 is too aggressive here, letting noise trigger blocks.\n\nThe strategy: tighten class_reweight and risk_label_noise checks to catch those unsafe slips, loosen z slightly to reduce noise-driven false positives on safe releases (especially retrain), and reduce the per-category tolerance marginally since it's the finest-grained check that should catch distribution shifts. The validation split is working well and should stay.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 30, noise 25, blur 15, occlusion 10\nMax risk-recall drop: 0.04\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.13\nConfidence margin z: 0.3",
+    "tune": {
+      "catch": 0.8222222222222222,
+      "pass": 0.6553191489361702,
+      "score": 0.5388179669030733
+    },
+    "test": {
+      "catch": 0.8588,
+      "pass": 0.5027777777777778,
+      "score": 0.43178555555555553
+    },
+    "seconds": 5.04,
+    "asks": 1
+  }
+}
