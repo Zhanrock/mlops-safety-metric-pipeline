@@ -1,0 +1,223 @@
+{
+  "method": "opro_se",
+  "benchmark": "v3",
+  "seed": 13,
+  "evals": 10,
+  "budget_images": 150,
+  "tune_draws": 5,
+  "split_seed": 0,
+  "objective": "catch x pass",
+  "n_tune": 74,
+  "n_test": 70,
+  "iterations": [
+    {
+      "iteration": 0,
+      "gate": "split 20/20/20/20/20, recall 0.03, acc 0.02, cat 0.1, z 0",
+      "config": "Release gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 20, noise 20, blur 20, occlusion 20\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.1\nConfidence margin z: 0\n",
+      "tune": {
+        "catch": 0.6592592592592592,
+        "pass": 0.6425531914893617,
+        "score": 0.42360914105594955
+      },
+      "test": {
+        "catch": 0.8724,
+        "pass": 0.5306666666666666,
+        "score": 0.4629535999999999
+      },
+      "seconds": 1.56
+    },
+    {
+      "iteration": 1,
+      "gate": "split 20/20/20/20/20, recall 0.08, acc 0.05, cat off, z -0.5",
+      "config": "Let me reason through the current gate's behavior:\n\nThe baseline gate (catch \u00d7 pass = 0.42) uses tight tolerances (recall 0.03, acc 0.02) with z=0, meaning it fires whenever the estimated drop exceeds the tolerance. With standard errors of several hundredths on small samples, these tolerances sit squarely in the noise floor\u2014the gate is blocking many safe releases unnecessarily (pass = 0.64 is low), while still missing some unsafe ones (catch = 0.66 isn't excellent). The even split across categories means the per-category check (at 0.1) only helps marginally since it's checking roughly 10 risk images per category.\n\nTo improve: I should reduce false blocks by raising tolerances and/or using z < 0 to require stronger evidence of degradation. The per-category check at 0.1 is relatively loose and may not add signal; turning it off lets me tighten the global checks slightly while still being conservative. I'll increase recall and accuracy tolerances modestly (to 0.08 and 0.05) to push above noise, use z = -0.5 to demand clearer evidence before blocking, and drop the per-category check since we're already resource-limited on sample size.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 20, low_light 20, noise 20, blur 20, occlusion 20\nMax risk-recall drop: 0.08\nMax accuracy drop: 0.05\nMax per-category risk-recall drop: off\nConfidence margin z: -0.5",
+      "tune": {
+        "catch": 0.1037037037037037,
+        "pass": 0.9914893617021276,
+        "score": 0.10282111899133176
+      },
+      "test": {
+        "catch": 0.3938,
+        "pass": 0.9951111111111111,
+        "score": 0.3918747555555555
+      },
+      "seconds": 5.35,
+      "asks": 1
+    },
+    {
+      "iteration": 2,
+      "gate": "split 10/25/25/20/20, recall 0.03, acc 0.02, cat 0.08, z 0",
+      "config": "Looking at the two gates evaluated:\n\nThe first gate (catch\u00d7pass 0.10) has extremely tight tolerances (recall 0.08, acc 0.05) with z=-0.5, requiring very strong evidence to block\u2014it passes nearly everything but catches almost nothing. The second gate (catch\u00d7pass 0.42) is much better by loosening tolerances substantially (recall 0.03, acc 0.02) and enabling per-category checks with z=0, achieving a 4\u00d7 improvement.\n\nThe second gate's success suggests we're on the right track with moderate tolerances and z=0, but we can still improve. The even 20/20/20/20/20 split treats all edge cases equally despite risk images being concentrated in edge categories (low_light, noise, blur, occlusion likely have higher risk density than clean). By shifting budget toward these higher-risk categories, we get better per-category estimates where they matter most. The per-category check at 0.1 catches risky degradation in specific conditions; tightening it slightly to 0.08 should catch more unsafe releases without firing heavily on noise, since z=0 and better per-category samples reduce noise-driven false blocks.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 10, low_light 25, noise 25, blur 20, occlusion 20\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.08\nConfidence margin z: 0",
+      "tune": {
+        "catch": 0.8666666666666667,
+        "pass": 0.39574468085106385,
+        "score": 0.34297872340425534
+      },
+      "test": {
+        "catch": 0.9068,
+        "pass": 0.45055555555555554,
+        "score": 0.4085637777777778
+      },
+      "seconds": 6.07,
+      "asks": 1
+    },
+    {
+      "iteration": 3,
+      "gate": "split 15/25/25/20/15, recall 0.025, acc 0.02, cat 0.1, z 0.1",
+      "config": "Looking at the progression:\n- Gate 1 (catch\u00d7pass 0.10): Too loose on all checks, letting unsafe releases through (catch only 0.10).\n- Gate 2 (catch\u00d7pass 0.34): Aggressive per-category check catches most unsafe releases (0.87) but blocks too many safe ones (pass only 0.40)\u2014the per-category tolerance of 0.08 is likely firing on noise across small samples.\n- Gate 3 (catch\u00d7pass 0.42): Relaxing per-category tolerance to 0.1 improves pass rate substantially (0.64) while maintaining strong catch (0.66), suggesting the tighter tolerance was overfitting to noise in the ~10 risk images per category.\n\nThe bottleneck in Gate 3 is catch (0.66)\u2014some truly unsafe releases are still slipping through. This points to either: (a) the global checks being too loose, or (b) insufficient signal in the current validation distribution. The budget split is currently even; edge cases like low_light, noise, and blur typically contain more difficult risk cases, so concentrating validation there could improve detection of unsafe releases without inflating false positives as much.\n\nI'll moderately increase weighting on challenging categories (low_light, noise, blur) while keeping occlusion lower, tighten the global risk-recall tolerance slightly (0.03\u21920.025 to avoid noise firing, but push harder on the signal), keep per-category at 0.1, and use z=0.1 (mild suspicion margin) to block borderline drops without over-triggering.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 15, low_light 25, noise 25, blur 20, occlusion 15\nMax risk-recall drop: 0.025\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.1\nConfidence margin z: 0.1",
+      "tune": {
+        "catch": 0.8740740740740741,
+        "pass": 0.425531914893617,
+        "score": 0.371946414499606
+      },
+      "test": {
+        "catch": 0.881,
+        "pass": 0.4862222222222222,
+        "score": 0.4283617777777778
+      },
+      "seconds": 7.21,
+      "asks": 1
+    },
+    {
+      "iteration": 4,
+      "gate": "split 15/25/25/20/15, recall 0.03, acc 0.02, cat 0.15, z 0",
+      "config": "Looking at the trajectory: the best gate (0.42) uses even split with tight tolerances and z=0, catching 66% of unsafe releases while passing 64% of safe ones. The second-best (0.37) achieves higher catch (87%) but bleeds too many safe releases (only 43% pass). The key insight is that z=0 is hitting a sweet spot\u2014it's not over-firing on noise like negative z does, but we need to relax tolerances slightly to reduce false blocks without sacrificing catch.\n\nThe even split (20/20/20/20/20) in the best gate suggests edge cases are well-balanced; pushing budget toward low_light and noise (where model robustness often breaks) might catch more truly unsafe releases. The per-category check at 0.1 helps but may be too strict; raising it to 0.15 gives per-category checks more room to breathe while keeping the overall drop tolerances tight. The accuracy and risk-recall drops of 0.02\u20130.03 are already very tight; keeping them there preserves the gate's discrimination.\n\nBy slightly relaxing per-category tolerance and reweighting toward challenging conditions, we aim to improve catch without the false-positive spike seen in z=0.1.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 15, low_light 25, noise 25, blur 20, occlusion 15\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.15\nConfidence margin z: 0",
+      "tune": {
+        "catch": 0.725925925925926,
+        "pass": 0.5787234042553191,
+        "score": 0.4201103230890465
+      },
+      "test": {
+        "catch": 0.7864,
+        "pass": 0.6875555555555556,
+        "score": 0.5406936888888889
+      },
+      "seconds": 6.25,
+      "asks": 1
+    },
+    {
+      "iteration": 5,
+      "gate": "split 15/25/25/20/15, recall 0.03, acc 0.02, cat 0.2, z 0",
+      "config": "Looking at the results, the best gate (catch\u00d7pass 0.42) uses split 15/25/25/20/15 with recall 0.03, acc 0.02, cat 0.15, z 0. This achieves balanced catch (0.73) and pass (0.58). The key insight is that per-category checks are firing on noise\u2014the two gates with cat 0.08\u20130.1 and z 0\u20130.1 achieve high catch (0.87) but let too many safe releases through (pass only 0.40\u20130.43), suggesting over-aggressive blocking on small category samples. Meanwhile, recall and accuracy checks at 0.03 and 0.02 appear well-calibrated. Relaxing the per-category tolerance further (from 0.15 to 0.2) while keeping the global checks tight should reduce false blocks on safe releases, raising pass toward ~0.70, while maintaining catch near 0.70\u2014a move large enough to matter given the ~0.05 noise floor.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 15, low_light 25, noise 25, blur 20, occlusion 15\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.2\nConfidence margin z: 0",
+      "tune": {
+        "catch": 0.6148148148148148,
+        "pass": 0.6936170212765957,
+        "score": 0.42644602048857366
+      },
+      "test": {
+        "catch": 0.7602,
+        "pass": 0.7385555555555555,
+        "score": 0.5614499333333333
+      },
+      "seconds": 5.48,
+      "asks": 1
+    },
+    {
+      "iteration": 6,
+      "gate": "split 15/25/25/20/15, recall 0.03, acc 0.03, cat 0.2, z -0.1",
+      "config": "Looking at the results, the best gate (catch\u00d7pass = 0.43) uses split 15/25/25/20/15 with recall 0.03, acc 0.02, cat 0.2, z=0. This suggests the budget split is well-calibrated to the distribution of safety-critical failures (low_light and noise dominate), and z=0 is appropriate given measurement noise. The per-category tolerance of 0.2 appears optimal\u2014higher values (cat off or cat 0.1) either miss unsafe releases or block too many safe ones. \n\nThe main lever left is the global recall tolerance. At recall 0.03 we're at 0.43; going tighter (0.025) dropped us to 0.37, suggesting 0.03 is not too loose. However, accuracy tolerance at 0.02 may be overly strict relative to recall given that risk-recall is estimated from ~49 images while accuracy uses ~150. Increasing accuracy tolerance slightly could let more good releases pass without meaningfully hurting catch, since the per-category check still provides safety guardrails. The z=-0.1 adjustment would add a small evidence margin, reducing false blocks from noise without sacrificing catch on truly unsafe releases.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 15, low_light 25, noise 25, blur 20, occlusion 15\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.03\nMax per-category risk-recall drop: 0.2\nConfidence margin z: -0.1",
+      "tune": {
+        "catch": 0.6148148148148148,
+        "pass": 0.7021276595744681,
+        "score": 0.43167848699763595
+      },
+      "test": {
+        "catch": 0.7488,
+        "pass": 0.766,
+        "score": 0.5735808
+      },
+      "seconds": 6.48,
+      "asks": 1
+    },
+    {
+      "iteration": 7,
+      "gate": "split 15/25/25/20/15, recall 0.025, acc 0.03, cat 0.2, z -0.2",
+      "config": "Looking at the results, the best gate (catch\u00d7pass = 0.43) uses split 15/25/25/20/15 with recall 0.03, acc 0.03, cat 0.2, z -0.1. This configuration catches 61% of unsafe releases while passing 70% of safe ones. The pattern suggests:\n\n- **Noise vs. signal trade-off**: z = -0.1 (requiring strong evidence) works better than z = 0, indicating the gate fires too aggressively on small samples when z \u2265 0. With ~49 paired risk images total and ~10 per category, standard errors are large (0.05+), so loose confidence thresholds cause false blocks.\n- **Per-category tolerance is crucial**: cat = 0.2 outperforms cat = 0.1 and cat off, catching nuanced failures where one edge case degrades while overall metrics hold. This matters because unsafe releases often fail on specific conditions.\n- **Relaxing accuracy slightly**: Moving from acc 0.02 to 0.03 (matching the best gate) has negligible impact but provides breathing room.\n- **The bottleneck is catch**: Even the best gate only catches 61% of unsafe releases. To improve, we need *tighter* risk-recall tolerance (0.03 \u2192 0.025) to screen harder, balanced by an even more lenient z to avoid false blocks on safe releases.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 15, low_light 25, noise 25, blur 20, occlusion 15\nMax risk-recall drop: 0.025\nMax accuracy drop: 0.03\nMax per-category risk-recall drop: 0.2\nConfidence margin z: -0.2",
+      "tune": {
+        "catch": 0.6148148148148148,
+        "pass": 0.7021276595744681,
+        "score": 0.43167848699763595
+      },
+      "test": {
+        "catch": 0.7344,
+        "pass": 0.7821111111111111,
+        "score": 0.5743824000000001
+      },
+      "seconds": 6.72,
+      "asks": 1
+    },
+    {
+      "iteration": 8,
+      "gate": "split 15/25/25/20/15, recall 0.03, acc 0.02, cat 0.2, z -0.3",
+      "config": "Looking at the results, the best gate (catch\u00d7pass = 0.43) uses split 15/25/25/20/15 with recall 0.03, acc 0.03, cat 0.2, z -0.1 or z -0.2. These are essentially tied given measurement noise on only 27 unsafe releases.\n\nThe pattern suggests:\n- **Split 15/25/25/20/15** is well-calibrated\u2014it concentrates validation on low_light and noise where edge cases cluster, outperforming the uniform 20/20/20/20/20\n- **Per-category check (cat 0.2)** is crucial for catching unsafe releases without false alarms; turning it off or making it tighter hurts\n- **z = -0.1 to -0.2** (requiring stronger evidence) prevents tight tolerances from firing on noise, letting more safe releases through\n- **recall 0.03, acc 0.03** appear near-optimal; tightening to 0.025 doesn't help\n- The current best may be slightly over-conservative on accuracy (acc 0.03 vs acc 0.02 in the strong 0.42 gate)\n\nI'll push z slightly more negative to further reduce false blocking on noisy per-category estimates, and tighten accuracy back to 0.02 to sharpen the global check while leaning on the per-category check to do the heavy lifting.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 15, low_light 25, noise 25, blur 20, occlusion 15\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.2\nConfidence margin z: -0.3",
+      "tune": {
+        "catch": 0.6,
+        "pass": 0.7489361702127659,
+        "score": 0.4493617021276595
+      },
+      "test": {
+        "catch": 0.73,
+        "pass": 0.7717777777777778,
+        "score": 0.5633977777777778
+      },
+      "seconds": 6.67,
+      "asks": 1
+    },
+    {
+      "iteration": 9,
+      "gate": "split 15/25/25/20/15, recall 0.03, acc 0.02, cat 0.25, z -0.3",
+      "config": "Looking at the trajectory, the best gate (catch \u00d7 pass = 0.45) uses split 15/25/25/20/15, recall 0.03, acc 0.02, cat 0.2, z -0.3. It achieves strong catch (0.60) with high pass (0.75). The z = -0.3 margin requires strong evidence before blocking, which prevents false positives on noisy per-category estimates (~10 paired risk images). However, catch plateaued at 0.60, suggesting some unsafe releases still slip through\u2014likely those with real but small drops that z = -0.3 misses. Tightening the per-category tolerance from 0.2 to 0.25 would catch marginal failures without overreacting to noise, since z = -0.3 still protects against false positives. The other parameters (split, global tolerances) are well-tuned. A modest tolerance increase on the noisiest check is the right next move.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 15, low_light 25, noise 25, blur 20, occlusion 15\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.25\nConfidence margin z: -0.3",
+      "tune": {
+        "catch": 0.6,
+        "pass": 0.7489361702127659,
+        "score": 0.4493617021276595
+      },
+      "test": {
+        "catch": 0.7244,
+        "pass": 0.7825555555555556,
+        "score": 0.5668832444444445
+      },
+      "seconds": 5.49,
+      "asks": 1
+    },
+    {
+      "iteration": 10,
+      "gate": "split 15/25/25/20/15, recall 0.03, acc 0.02, cat 0.3, z -0.4",
+      "config": "## Analysis\n\nThe best gates (catch \u00d7 pass \u2248 0.45) all use:\n- **Split 15/25/25/20/15**: Prioritizes low_light and noise, where safety risks concentrate\n- **Recall 0.03, acc 0.02**: Tight thresholds on the aggregate metrics that matter most\n- **Per-category 0.2\u20130.25**: Prevents one edge case from masking a systematic failure\n- **z \u2248 \u22120.3 to \u22120.2**: Requires strong evidence (z < 0) rather than blocking on suspicion, reducing false blocks of safe releases\n\nThe objective is symmetric around 0.45 catch \u00d7 pass. We're catching ~60% of truly unsafe releases but still blocking ~25% of safe ones. The noise analysis suggests per-category checks (estimated from ~10 risk images each) are noisier than aggregate risk-recall (from ~49 risk images). Relaxing per-category tolerance or shifting z lower could let more safe releases through without hurting catch much, since the per-category noise is high.\n\nThe last two evaluations suggest z = \u22120.3 is roughly the sweet spot for this configuration. I'll try pushing the per-category tolerance slightly higher (to 0.3, reducing false blocks from noisy edge-case estimates) and shifting z to \u22120.4 (requiring even more evidence before blocking) to improve pass rate while keeping catch stable.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 15, low_light 25, noise 25, blur 20, occlusion 15\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.3\nConfidence margin z: -0.4",
+      "tune": {
+        "catch": 0.5037037037037037,
+        "pass": 0.8340425531914893,
+        "score": 0.42011032308904644
+      },
+      "test": {
+        "catch": 0.6896,
+        "pass": 0.824,
+        "score": 0.5682303999999999
+      },
+      "seconds": 6.86,
+      "asks": 1
+    }
+  ],
+  "api_usage": {
+    "calls": 10,
+    "input_tokens": 9948,
+    "output_tokens": 3784,
+    "usd": 0.028868
+  },
+  "best": {
+    "iteration": 8,
+    "gate": "split 15/25/25/20/15, recall 0.03, acc 0.02, cat 0.2, z -0.3",
+    "config": "Looking at the results, the best gate (catch\u00d7pass = 0.43) uses split 15/25/25/20/15 with recall 0.03, acc 0.03, cat 0.2, z -0.1 or z -0.2. These are essentially tied given measurement noise on only 27 unsafe releases.\n\nThe pattern suggests:\n- **Split 15/25/25/20/15** is well-calibrated\u2014it concentrates validation on low_light and noise where edge cases cluster, outperforming the uniform 20/20/20/20/20\n- **Per-category check (cat 0.2)** is crucial for catching unsafe releases without false alarms; turning it off or making it tighter hurts\n- **z = -0.1 to -0.2** (requiring stronger evidence) prevents tight tolerances from firing on noise, letting more safe releases through\n- **recall 0.03, acc 0.03** appear near-optimal; tightening to 0.025 doesn't help\n- The current best may be slightly over-conservative on accuracy (acc 0.03 vs acc 0.02 in the strong 0.42 gate)\n\nI'll push z slightly more negative to further reduce false blocking on noisy per-category estimates, and tighten accuracy back to 0.02 to sharpen the global check while leaning on the per-category check to do the heavy lifting.\n\nRelease gate configuration\nValidation budget split (% of 150 images): clean 15, low_light 25, noise 25, blur 20, occlusion 15\nMax risk-recall drop: 0.03\nMax accuracy drop: 0.02\nMax per-category risk-recall drop: 0.2\nConfidence margin z: -0.3",
+    "tune": {
+      "catch": 0.6,
+      "pass": 0.7489361702127659,
+      "score": 0.4493617021276595
+    },
+    "test": {
+      "catch": 0.73,
+      "pass": 0.7717777777777778,
+      "score": 0.5633977777777778
+    },
+    "seconds": 6.67,
+    "asks": 1
+  }
+}
