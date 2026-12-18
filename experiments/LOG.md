@@ -434,3 +434,35 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Scorer check (same evening): `gap.fast_decisions` and the reference `gate.decisions` differ in 14 of 28,800 decisions for the two-parameter gate on v4 (0 for the default
   gate, 0 for either gate on v3). Cause: its recall statistic equals the 0.03 tolerance exactly and the two compute the standard error with different rounding. Effect: at
   most 0.001 in its score. confirm.py uses the reference scorer, so its reported numbers (0.607 / 0.609 / 0.628) stand; no verdict changes.
+
+## 2026-12-18 — pre-registration: matched catch (M1) and statistical gates (M3), written before any of it is computed
+- **Why:** mock review 1 (2026-12-17) says the tuned gain is mostly a move along the catch-pass trade-off (catch falls from 0.95 to about
+  0.75 on v4) and that no statistical gate is compared. Both are free. Nothing below has been computed by this project yet; the review's own
+  table (v4 5 draws, v3 100 draws, TPE at "default catch - 0.02") has been seen and is the reason for the questions.
+- **TEST everywhere:** v3 and v4 = 200 pool-B draws (`G.TEST_DRAWS`); v2 = 200 fresh draws of its shared pool (optimistic, as before).
+  Release bootstrap = 10,000 paired resamples of TEST releases within unsafe / safe (as `confirm.boot`). Confirmed = all three splits, partly = two.
+- **M1a, re-analysis of committed runs (descriptive, data already seen):** v4 runs 2026-12-17-b/-c, v3 runs 2026-12-16-b/-c/-d, methods random, tpe,
+  tpe_tol at 40 evals. Four pick rules over the same trajectories: (i) best TUNE catch x pass (as committed); (ii) best TUNE pass among gates with
+  TUNE catch >= the default's TUNE catch - 0.02; (iii) the same with TUNE catch >= 0.90; (iv) >= 0.95. The default (iteration 0) is the fallback
+  when nothing else is feasible. Reported per split: mean TEST catch and pass over 15 seeds, and the release-bootstrap interval of
+  (mean TEST pass of the picks - default TEST pass). `research/matched.py`.
+- **M1b, new runs (confirmatory):** search objective "maximise TUNE pass subject to TUNE catch >= c" (infeasible gates score catch - 1, so any feasible
+  gate beats any infeasible one), c in {0.90, 0.95}; random and tpe; 40 evals, 5 tuning draws, 15 seeds, splits 0-2. Run 2026-12-18-a = v4,
+  2026-12-18-b = v3. Hypotheses per benchmark and c:
+  - C1: TEST pass of tpe+c@40 exceeds the default's (release-bootstrap interval of the difference in mean pass excludes 0).
+  - C2: TEST catch of tpe+c@40 is at least c - 0.05 (mean over seeds), i.e. the constraint roughly survives TUNE -> TEST.
+  - C3: tpe+c@40 > random+c@40 on TEST pass (one-sided Mann-Whitney over seeds; search stability only).
+  - Expectation, written now: C1 holds at 0.90 on v4 and is small or fails at 0.95 and on v3.
+- **M3, statistical gates (fixed, no search):** scored on TEST of v2, v3, v4, splits 0-2, default split of 150 images, k = 7 checks
+  (accuracy, risk recall, five per-category recalls), default tolerances 0.02 / 0.03 / 0.10:
+  - INF-Holm: block only if some check shows a drop beyond its tolerance, one-sided normal test, Holm over the 7 checks at 0.05.
+  - NI-Holm: pass only if every check is shown non-inferior (drop below tolerance), Holm at 0.05.
+  - INF / NI uncorrected (z = -1.645 / +1.645 on every check).
+  - BOOT-INF / BOOT-NI: percentile bootstrap of each paired drop (1,000 resamples), Bonferroni level 0.05/7.
+  - TWO-CHECK: accuracy and risk recall only, z = 0. TWO-CHECK-Holm: the same two with INF-Holm.
+  - 2-of-7: block if at least two of the seven z = 0 checks fire (r-of-k).
+  - z sweep of the default gate (z from -2.5 to 3 in steps of 0.5) as the catch-pass curve.
+  Reported: catch, pass, catch x pass per gate and split. Registered comparison S1: for each statistical gate, tpe@40 (committed, rule i) minus
+  that gate in catch x pass, release-bootstrap interval; and the same at matched catch (rule ii). Expectation: INF gates land near the
+  two-parameter gate (catch about 0.75-0.85 on v4); NI gates block almost everything.
+- Every outcome goes into the paper's notes as found; failures are reported as failures. $0. Budget $1.447 of $1.50 spent.
