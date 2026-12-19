@@ -534,3 +534,10 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   Second part (mean at most 0.02 below opro_se@10): -0.016, +0.005, -0.037, holds on splits 0 and 1 only. Cost about half of opro_se ($0.0155 a job).
 - With all releases the verdicts are the same (L2 -0.039 / -0.008 / -0.040; L3 +0.011 / +0.013 / +0.025, p >= 0.17).
 - Spend: opro_fb $1.362, opro_warm $0.698; total $5.968 of $7.50, $1.532 left. Nothing registered fits it (textgrad on v3 about $6.30). No new LLM batch.
+
+## 2026-12-19 (evening) — cost-weighted view (review 1 S3), no LLM, no new decisions
+- Command: `python research/costview.py --out results/anatomy/2026-12-19-costview.json` (stdout `results/anatomy/2026-12-19-costview.log`).
+  Reads the committed TEST catch/pass of stat-gates.json (fixed gates) and matched.json (5-draw picks); a descriptive view, not a registered comparison.
+- Result: the cxp picks gain 1.38-3.44 points of pass per point of catch lost against the default, so with a miss costing r false blocks they are cheaper than
+  the default only for r < k(1-q)/q: 2.5-5.6 at the benchmarks' unsafe share (v3 25/70, v4 27/71 test releases), 12.4-31.0 at q = 0.1.
+  For r >= 10 a stricter fixed z (0.5-3) is the cheapest gate on every split.
