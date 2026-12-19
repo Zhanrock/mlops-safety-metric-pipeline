@@ -521,3 +521,16 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Bookkeeping (2026-12-18, 22:15 +0700): the analysis above was written by the 19:43 run, which stopped before committing. Re-checked before committing:
   confirm.py outputs, constrained.py hypotheses and the spend sum ($3.908) reproduce the figures above; tests/research pass (18). PrivGrad re-read: $11.85 of $15.5.
   2026-12-18-e launched now, unchanged.
+
+## 2026-12-19 (morning) — results of L2 and L3 (run 2026-12-18-e), as registered under 2026-12-17 (evening)
+- Command: `python research/confirm.py v3 --runs 2026-12-16-b 2026-12-16-c 2026-12-18-d 2026-12-18-e --out results/anatomy/2026-12-19-v3-llm2.json`
+  (stdout `results/anatomy/2026-12-19-v3-llm2.log`). confirm.py gained three named comparisons ("L2 opro_fb@10 > opro_se@10", "L3 opro_warm@10 > random@10",
+  "x opro_warm@10 > opro_se@10"); scoring unchanged, 855 picks, 0 not reproduced, opro_se / tpe / random rows identical to 2026-12-18-v3-llm.json. All 90 jobs
+  completed, none failed, none reached its cap (max $0.035 opro_fb, $0.018 opro_warm). tests/research pass (18).
+- **L2 not confirmed; fault-type feedback hurts.** Duplicate-free, opro_fb@10 0.496 / 0.482 / 0.501 against opro_se@10 0.534 / 0.488 / 0.541: -0.038 (p = 0.96),
+  -0.006 (p = 0.68), -0.040 (p = 0.996). Descriptive: feedback moves the picks towards catch (0.82 / 0.77 / 0.83 vs 0.79 / 0.75 / 0.79) and away from pass
+  (0.62 / 0.64 / 0.61 vs 0.69 / 0.66 / 0.69). Also below the two-parameter gate on every split.
+- **L3 not confirmed.** opro_warm@10 0.519 / 0.492 / 0.503 against random@10 0.507 / 0.482 / 0.478: +0.012 (p = 0.26), +0.011 (p = 0.19), +0.026 (p = 0.17).
+  Second part (mean at most 0.02 below opro_se@10): -0.016, +0.005, -0.037, holds on splits 0 and 1 only. Cost about half of opro_se ($0.0155 a job).
+- With all releases the verdicts are the same (L2 -0.039 / -0.008 / -0.040; L3 +0.011 / +0.013 / +0.025, p >= 0.17).
+- Spend: opro_fb $1.362, opro_warm $0.698; total $5.968 of $7.50, $1.532 left. Nothing registered fits it (textgrad on v3 about $6.30). No new LLM batch.

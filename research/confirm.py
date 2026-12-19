@@ -115,7 +115,10 @@ def main() -> None:
              "H3 tpe_tol@40 > tpe_split@40": (("tpe_tol", 40), ("tpe_split", 40)),
              "x tpe_tol@40 > tpe@40": (("tpe_tol", 40), ("tpe", 40)), "x tpe@40 > random@40": (("tpe", 40), ("random", 40)),
              "x opro_se@10 > tpe@10": (("opro_se", 10), ("tpe", 10)), "x opro_se@10 > tpe3@10": (("opro_se", 10), ("tpe3", 10)),
-             "x opro_se@10 > random@10": (("opro_se", 10), ("random", 10)), "x tpe_tol@10 > opro_se@10": (("tpe_tol", 10), ("opro_se", 10))}
+             "x opro_se@10 > random@10": (("opro_se", 10), ("random", 10)), "x tpe_tol@10 > opro_se@10": (("tpe_tol", 10), ("opro_se", 10)),
+             "L2 opro_fb@10 > opro_se@10": (("opro_fb", 10), ("opro_se", 10)),
+             "L3 opro_warm@10 > random@10": (("opro_warm", 10), ("random", 10)),
+             "x opro_warm@10 > opro_se@10": (("opro_warm", 10), ("opro_se", 10))}
     for v in by:
         for (m, k, sp) in by[v]:
             out["mean"][f"{v} {m}@{k} split{sp}"] = {q: [float(col(v, m, k, sp, q).mean()), float(col(v, m, k, sp, q).std())]
