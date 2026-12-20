@@ -582,3 +582,21 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Rule: a seed-level claim "holds under release resampling" on a split if its interval excludes 0 on the claimed side. Reported per comparison
   next to the seed-level p (recomputed by the script). No comparison is dropped after seeing the numbers. Every pick must reproduce its committed TEST
   score to 1e-9, else the run is void.
+
+## 2026-12-20 (evening) — result: release-bootstrap intervals for the headline differences (registered above)
+- Command: `python research/headline_boot.py --out results/anatomy/2026-12-20-headline-boot.json` (stdout `results/anatomy/2026-12-20-headline-boot.log`,
+  about 15 min on 2 CPUs). All 0 picks not reproduced. 10 LLM picks did not reproduce with gap.fast_decisions (differences up to 0.007 in one seed's
+  score): their round values (e.g. acc 0.05, z 1.5) put mean + z*se exactly on a tolerance, where the vectorised and the loop sums differ in the last bit;
+  those picks were re-scored with gate.decisions, as confirm.py does. Free-method picks and fixed gates reproduce with fast_decisions. tests/research pass (20, one new).
+- Every comparison that is significant over seeds (one-sided Mann-Whitney p < 0.05) also has a 95% release interval excluding 0 on the claimed side:
+  v2 tpe_tol@10 - tpe@10 (+0.05 to +0.08), tpe_tol@40 - tpe@40 on splits 0-1, all four OPRO-SE comparisons on split 0 (opro_se - tpe@10 +0.040
+  [+0.004, +0.077]); v3 H3 splits 0-1, opro_se - tpe@10 on all three, opro_se - random@10 on split 2; v4 opro_se - tpe@10 split 0,
+  tpe_tol@10 - tpe@10 split 2, opro_se - random@10 splits 0-1. Differences from fixed gates: v2 tpe@40 - default +0.21 [+0.14, +0.28] on each split;
+  v3 H1 +0.058 [+0.020, +0.092], +0.055 [+0.011, +0.097], +0.060 [+0.002, +0.108] (twin-free); v4 tpe@40 - default +0.34 to +0.36, two-parameter - default
+  +0.33 to +0.35, all intervals above +0.25.
+- The reverse does not hold: several differences not significant over seeds exclude 0 under release resampling (e.g. v4 opro_se - tpe@10 on splits 1-2),
+  because the bootstrap holds the 15 searches fixed. Those are not claimed.
+- Fixed gate against searches, where seed tests do not apply: v3 two-parameter - tpe_tol@40 (twin-free) +0.023 [-0.031, +0.076], +0.024 [-0.048, +0.095],
+  +0.080 [+0.014, +0.152]: its lead is outside release noise on split 2 only. v3 two-parameter - opro_se@10 (twin-free) +0.046 [-0.005, +0.095],
+  +0.026 [-0.026, +0.080], +0.044 [-0.001, +0.089]: inside release noise on all three (with all releases, outside on splits 0 and 2). v4 two-parameter -
+  tpe_tol@40 -0.006 [-0.046, +0.051], -0.027 [-0.054, +0.001], -0.029 [-0.045, -0.010].

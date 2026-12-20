@@ -242,3 +242,13 @@ def test_budgetview_restores_budget_and_scales_counts():
         assert G._counts(G.DEFAULT).sum() == 300
     finally:
         G.BUDGET = before
+
+
+def test_headline_boot_interval_point_and_sign():
+    import headline_boot as H
+    u = np.array([True] * 4 + [False] * 6)
+    ra = np.array([[1, 1, 1, 0, 0, 0, 0, 0, 0, 1.0]])  # catch 0.75, pass 5/6
+    rb = np.array([[1, 0, 0, 0, 1, 1, 1, 0, 0, 0.0], [1, 1, 0, 0, 1, 1, 0, 0, 0, 0.0]])
+    point, ci = H.interval(ra, rb, u, n=2000)
+    want = 0.75 * 5 / 6 - np.mean([0.25 * 0.5, 0.5 * 4 / 6])
+    assert abs(point - want) < 1e-12 and ci[0] <= ci[1]
