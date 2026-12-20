@@ -541,3 +541,14 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 - Result: the cxp picks gain 1.38-3.44 points of pass per point of catch lost against the default, so with a miss costing r false blocks they are cheaper than
   the default only for r < k(1-q)/q: 2.5-5.6 at the benchmarks' unsafe share (v3 25/70, v4 27/71 test releases), 12.4-31.0 at q = 0.1.
   For r >= 10 a stricter fixed z (0.5-3) is the cheapest gate on every split.
+
+## 2026-12-20 (morning) — registration: validation budget of the fixed gates (review 1 S5), no LLM, no search
+- Written before any number is computed. Script `research/budgetview.py` (new), output `results/anatomy/2026-12-20-budget.json` and `.log`.
+- Gates, all fixed: default (uniform split, production tolerances, check on, z = 0); check off, z = 0; two-parameter gate (check off, z = -0.5);
+  z = 1.645 with the check on. Budget B = 75, 150, 300, 600 validation images per release, uniform split (gate.BUDGET set per B, nothing else changes).
+- Scored on the TEST releases of splits 0-2 of v3 and v4, 200 pool-B draws (5000-5199), as stat_gates.py; all test releases. B = 150 must reproduce
+  the committed default and two-parameter scores (stat-gates.json z=0; Table v3 / v4 captions); if it does not, the run is void.
+- Expectations (the diagnosis says the tolerances sit inside the sampling noise, so more images should mostly fix the default):
+  E1: the default gate's TEST pass and catch x pass rise monotonically from B = 75 to 600 on every split, on each benchmark.
+  E2: the two-parameter gate's lead over the default in catch x pass is smaller at B = 600 than at B = 150 on every split, on each benchmark.
+  Verdict per benchmark: all three splits = confirmed, two = partly, otherwise not confirmed. Everything else (catch per B, z = 1.645) is descriptive.
