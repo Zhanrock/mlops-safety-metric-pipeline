@@ -552,3 +552,16 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   E1: the default gate's TEST pass and catch x pass rise monotonically from B = 75 to 600 on every split, on each benchmark.
   E2: the two-parameter gate's lead over the default in catch x pass is smaller at B = 600 than at B = 150 on every split, on each benchmark.
   Verdict per benchmark: all three splits = confirmed, two = partly, otherwise not confirmed. Everything else (catch per B, z = 1.645) is descriptive.
+
+## 2026-12-20 (morning) — result: validation budget of the fixed gates (registered above)
+- Command: `python research/budgetview.py --out results/anatomy/2026-12-20-budget.json` (stdout `results/anatomy/2026-12-20-budget.log`). B = 150
+  reproduces the committed default (stat-gates.json z=0) and two-parameter scores on every split (v3 0.590 / 0.535 / 0.585, v4 0.607 / 0.609 / 0.628).
+  tests/research pass (19, one new).
+- **E1 (default improves monotonically with B): v4 confirmed, v3 not confirmed.** v4: pass 0.27-0.28 / 0.28-0.29 / 0.43-0.45 / 0.63-0.64 at B = 75 / 150 /
+  300 / 600, catch 0.92-0.96 throughout; cxp 0.25-0.27 / 0.26-0.28 / 0.41-0.43 / 0.59-0.61. v3: from 150 upwards monotone on every split (cxp 0.45-0.46 /
+  0.58-0.61 / 0.69-0.74 at 150 / 300 / 600, pass 0.52-0.54 -> 0.86-0.88, catch 0.78-0.87), but B = 75 passes slightly more than 150 (0.56 vs 0.52-0.54;
+  cxp 0.44-0.46 vs 0.45-0.46), so the registered monotonicity fails on all three splits.
+- **E2 (lead of the two-parameter gate shrinks from 150 to 600): confirmed on both.** v3 lead +0.127 / +0.085 / +0.130 at 150 -> -0.027 / -0.069 / -0.025 at
+  600 (the default overtakes it); v4 +0.345 / +0.330 / +0.348 -> +0.167 / +0.160 / +0.167.
+- Descriptive: the default at B = 600 on v3 (0.74 / 0.69 / 0.74) is above every 150-image gate in the paper, searched or fixed; on v4 the default at 600
+  (0.59-0.61) is level with the two-parameter gate at 150. z = 1.645 passes at most 0.26 at any B on either benchmark.

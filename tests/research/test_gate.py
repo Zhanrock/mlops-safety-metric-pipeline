@@ -228,3 +228,17 @@ def test_min_catch_objective(monkeypatch):
     monkeypatch.delenv("GATE_MIN_CATCH")
     S = importlib.reload(S)
     assert S.objective({"catch": 0.85, "pass": 0.9, "score": 0.765}) == 0.765
+
+
+def test_budgetview_restores_budget_and_scales_counts():
+    import budgetview as BV
+    b = bm.load(version="v3")
+    small = {**b, "unsafe": b["unsafe"][:6]}
+    before = G.BUDGET
+    BV.score_all(small, 300)
+    assert G.BUDGET == before
+    G.BUDGET = 300
+    try:
+        assert G._counts(G.DEFAULT).sum() == 300
+    finally:
+        G.BUDGET = before
