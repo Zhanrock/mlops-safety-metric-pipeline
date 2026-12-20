@@ -565,3 +565,20 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   600 (the default overtakes it); v4 +0.345 / +0.330 / +0.348 -> +0.167 / +0.160 / +0.167.
 - Descriptive: the default at B = 600 on v3 (0.74 / 0.69 / 0.74) is above every 150-image gate in the paper, searched or fixed; on v4 the default at 600
   (0.59-0.61) is level with the two-parameter gate at 150. z = 1.645 passes at most 0.26 at any B on either benchmark.
+
+## 2026-12-20 (evening) — registration: release-bootstrap intervals for the headline differences (review 1 S1), no LLM, no search
+- Written before any number is computed. Script `research/headline_boot.py` (new), output `results/anatomy/2026-12-20-headline-boot.json` and `.log`.
+- Question: do the headline seed-level comparisons (one-sided Mann-Whitney over 15 search seeds) survive resampling of the TEST releases? Mann-Whitney
+  measures search stability only; the releases are the sampling unit a reader cares about.
+- Statistic: for comparison A - B on one split, the difference in mean-over-seeds TEST catch x pass (fixed gates count as one constant "seed"),
+  computed on the committed picks (first best TUNE score within E evaluations, as search.py) re-decided on the TEST draws (v2: fresh 200 draws, v3/v4:
+  200 pool-B draws 5000-5199). Interval: 95% percentile, 10,000 paired bootstrap resamples of TEST releases stratified by unsafe/safe, rng seed 0.
+- Comparisons. v2 (runs behind anatomy 2026-12-15*.json, all releases): tpe@40 - default, random@40 - default, tpe_tol@10 - tpe@10,
+  tpe_tol@40 - tpe@40 (splits 0-2); opro_se@10 - tpe@10, - random@10, - tpe3@10, and tpe_tol@10 - opro_se@10 (split 0).
+  v3 (runs 2026-12-16-b/c, 2026-12-18-d/e, twin-free test releases as the paper's Table hyp; all releases also reported): H1 tpe@40 - default,
+  H2 tpe_tol@10 - tpe@10, H3 tpe_tol@40 - tpe_split@40, two-parameter - tpe_tol@40, tpe_z@40 - tpe@40, opro_se@10 - tpe@10, opro_se@10 - random@10,
+  two-parameter - opro_se@10, opro_fb@10 - opro_se@10. v4 (runs 2026-12-17-b, 2026-12-18-c, all releases): tpe@40 - default,
+  two-parameter - default, two-parameter - tpe_tol@40, tpe_tol@10 - tpe@10, opro_se@10 - tpe@10, opro_se@10 - random@10.
+- Rule: a seed-level claim "holds under release resampling" on a split if its interval excludes 0 on the claimed side. Reported per comparison
+  next to the seed-level p (recomputed by the script). No comparison is dropped after seeing the numbers. Every pick must reproduce its committed TEST
+  score to 1e-9, else the run is void.
