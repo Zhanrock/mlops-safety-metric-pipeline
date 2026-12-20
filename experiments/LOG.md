@@ -585,7 +585,7 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
 
 ## 2026-12-20 (evening) — result: release-bootstrap intervals for the headline differences (registered above)
 - Command: `python research/headline_boot.py --out results/anatomy/2026-12-20-headline-boot.json` (stdout `results/anatomy/2026-12-20-headline-boot.log`,
-  about 15 min on 2 CPUs). All 0 picks not reproduced. 10 LLM picks did not reproduce with gap.fast_decisions (differences up to 0.007 in one seed's
+  about 15 min on 2 CPUs). No pick fails to reproduce its committed TEST score. 10 LLM picks did not reproduce with gap.fast_decisions (differences up to 0.007 in one seed's
   score): their round values (e.g. acc 0.05, z 1.5) put mean + z*se exactly on a tolerance, where the vectorised and the loop sums differ in the last bit;
   those picks were re-scored with gate.decisions, as confirm.py does. Free-method picks and fixed gates reproduce with fast_decisions. tests/research pass (20, one new).
 - Every comparison that is significant over seeds (one-sided Mann-Whitney p < 0.05) also has a 95% release interval excluding 0 on the claimed side:
