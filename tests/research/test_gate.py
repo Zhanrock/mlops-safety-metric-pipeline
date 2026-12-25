@@ -252,3 +252,16 @@ def test_headline_boot_interval_point_and_sign():
     point, ci = H.interval(ra, rb, u, n=2000)
     want = 0.75 * 5 / 6 - np.mean([0.25 * 0.5, 0.5 * 4 / 6])
     assert abs(point - want) < 1e-12 and ci[0] <= ci[1]
+
+
+def test_pooled_check_reduces_to_per_category_check():
+    """pooled.py with k = 0 (no shrinkage) must decide exactly as gate.decisions with the per-category check on;
+    with a very large k every category's drop is the pooled drop."""
+    import pooled as P
+    b = bm.load(version="v3")
+    view = G.test_view(b)
+    idx = np.arange(20)
+    g = G.GateSpec(z=-0.5)
+    assert (P.decisions_pooled(g, view, idx, range(5000, 5010), 0.0) == G.decisions(g, view, idx, range(5000, 5010))).all()
+    xs = [np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0]), np.array([])]
+    assert P._pooled_flags(xs, 0.30, 0.0, 0.0) and not P._pooled_flags(xs, 0.30, 0.0, 1e9)  # d_c 0.33 vs d_all 0.2

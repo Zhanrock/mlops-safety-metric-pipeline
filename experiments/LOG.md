@@ -611,3 +611,17 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   2000 resamples, 95% interval of P - H and P - D per split.
 - Decision rule: "pooling recovers the check" only if P - H is above zero on at least two of three splits of a benchmark; "no better than switching it
   off" if every P - H interval includes or lies below zero. k = 60 is exploratory only. No search, no LLM, cost $0.
+
+## 2026-12-25 (evening) — result: pooled per-category check (registered above)
+- Command: `python research/pooled.py --out results/anatomy/2026-12-25-pooled.json` (stdout `results/anatomy/2026-12-25-pooled.log`, about 10 s on 2 CPUs).
+  tests/research pass (21, one new: k = 0 reproduces gate.decisions with the per-category check on).
+- Implementation choices not fixed by the registration, made before any number: se(d_c*) treats d_c* as a weighted sum of per-image drops and uses
+  each category's own sample variance; a category with no positives in the sample has no check (as in gate.decisions). D and H reproduce the
+  release-bootstrap point differences of 2026-12-20 (v4 H - D +0.345, +0.330, +0.347).
+- P - H (k = 20, primary views: v3 twin-free, v4 all): v3 +0.0013 [+0.0001, +0.0028], +0.0008 [-0.0002, +0.0021], +0.0004 [-0.0002, +0.0013];
+  v4 +0.0011 [-0.0038, +0.0063], +0.0026 [-0.0027, +0.0084], +0.0018 [-0.0036, +0.0072]. P - D: v3 +0.120, +0.075 (interval [+0.000, +0.150]), +0.130;
+  v4 +0.346, +0.333, +0.350, other intervals above zero.
+- Decision rule: "pooling recovers the check" is not met on either benchmark (v3 one split of three above zero, v4 none). "No better than switching
+  it off" holds on v4; on v3 one interval sits above zero by about 0.0001, so strictly neither clause holds there. Reading: the pooled check almost
+  never fires where the overall recall check does not (largest gain 0.003 catch x pass; on v4 about +0.01 catch for -0.008 pass), so switching the
+  check off loses nothing that pooling would recover. Exploratory k = 60: P - H = 0.000 on every split (identical to H to three decimals).
