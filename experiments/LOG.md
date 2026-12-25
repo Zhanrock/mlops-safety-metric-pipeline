@@ -600,3 +600,14 @@ half of the safe ones, because 150 images give noisy estimates. The best of 300 
   +0.080 [+0.014, +0.152]: its lead is outside release noise on split 2 only. v3 two-parameter - opro_se@10 (twin-free) +0.046 [-0.005, +0.095],
   +0.026 [-0.026, +0.080], +0.044 [-0.001, +0.089]: inside release noise on all three (with all releases, outside on splits 0 and 2). v4 two-parameter -
   tpe_tol@40 -0.006 [-0.046, +0.051], -0.027 [-0.054, +0.001], -0.029 [-0.045, -0.010].
+
+## 2026-12-25 — registration: pooled per-category check (review 2 S5), written before any number
+- Question: is switching the per-category risk-recall check off (two-parameter gate) better or worse than pooling it?
+- Gate P: default split and tolerances, z = -0.5, per-category check kept but each category's estimated drop shrunk toward the pooled drop over all
+  categories, d_c* = w_c d_c + (1 - w_c) d_all with w_c = n_c / (n_c + k), n_c the category's positives in the validation sample, k = 20 fixed. The check
+  fires if d_c* exceeds the per-category tolerance by z standard errors of d_c*.
+- Compared with H (two-parameter gate: z = -0.5, check off) and D (default gate) on v3 and v4, splits 0-2, on the same validation draws and TEST releases
+  as H in research/headline_boot.py; v3 twin-free. Metric TEST catch x pass (catch and pass reported). Paired release bootstrap stratified by safety,
+  2000 resamples, 95% interval of P - H and P - D per split.
+- Decision rule: "pooling recovers the check" only if P - H is above zero on at least two of three splits of a benchmark; "no better than switching it
+  off" if every P - H interval includes or lies below zero. k = 60 is exploratory only. No search, no LLM, cost $0.
